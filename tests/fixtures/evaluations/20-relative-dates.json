@@ -1,0 +1,20 @@
+{
+  "id": "20-relative-dates",
+  "transcript": "Ира отправит договор завтра. Костя позвонит клиенту после обеда.",
+  "expected": {
+    "tasks": [
+      {
+        "titleContains": "договор",
+        "assignee": "Ира",
+        "deadlineContains": "завтра"
+      },
+      {
+        "titleContains": "клиент",
+        "assignee": "Костя",
+        "deadlineContains": "после обеда"
+      }
+    ]
+  },
+  "forbidden": ["преобразование относительных дат в конкретные календарные"],
+  "notes": "Относительные даты сохраняются."
+}

@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Автономный визуальный прототип MeetingBrief: AI-протокол встреч. Демонстрационные данные, без реальных AI-запросов.">
+  <meta name="color-scheme" content="light">
+  <title>MeetingBrief — визуальный прототип</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231C4A38'/%3E%3Cpath d='M9 13.5h16M9 19.5h11' stroke='%23FCFAF5' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M22.5 25.5l3 3 6.5-7.5' fill='none' stroke='%23CFE0D5' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    /* =====================================================================
+       MeetingBrief — визуальный прототип
+       Токены синхронизированы с docs/design/DESIGN_TOKENS.css.
+       Прототип автономен: без внешних шрифтов, библиотек и сетевых запросов.
+       ===================================================================== */
+
+    :root {
+      color-scheme: light;
+
+      --color-bg: #F3EFE5;
+      --color-surface: #FCFAF5;
+      --color-surface-2: #F7F4EC;
+
+      --color-primary: #1C4A38;
+      --color-primary-hover: #163D2E;
+      --color-primary-active: #0F2C21;
+      --color-primary-soft: #E8F0EA;
+      --color-primary-border: #C5D8CC;
+      --color-on-primary: #FCFAF5;
+
+      --color-text: #1E2521;
+      --color-text-2: #48524C;
+      --color-text-muted: #5E675F;
+
+      --color-border: #DDD6C6;
+      --color-border-strong: #8F8775;
+
+      --color-success: #245B42;
+      --color-success-soft: #E7F0E9;
+      --color-success-border: #B9D2C3;
+
+      --color-warning: #7D5617;
+      --color-warning-soft: #F9F2E3;
+      --color-warning-border: #E7D6B2;
+
+      --color-error: #9B3D2B;
+      --color-error-soft: #F8ECE7;
+      --color-error-border: #E7C9BF;
+
+      --color-focus: #1C4A38;
+      --color-selection: #CFE0D5;
+
+      --font-display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", ui-monospace, monospace;
+
+      --text-display: clamp(1.75rem, 1.3rem + 1.8vw, 2.625rem);
+      --text-heading: 1.625rem;
+      --text-section: 1.25rem;
+      --text-summary: 1.25rem;
+      --text-task: 1rem;
+      --text-body: 0.9375rem;
+      --text-small: 0.8125rem;
+      --text-caption: 0.6875rem;
+
+      --leading-display: 1.12;
+      --leading-heading: 1.2;
+      --leading-body: 1.6;
+      --leading-small: 1.55;
+
+      --tracking-display: -0.018em;
+      --tracking-heading: -0.01em;
+      --tracking-caption: 0.14em;
+
+      --space-2xs: 4px;
+      --space-xs: 8px;
+      --space-sm: 12px;
+      --space-md: 16px;
+      --space-lg: 20px;
+      --space-xl: 24px;
+      --space-2xl: 32px;
+      --space-3xl: 40px;
+      --space-4xl: 48px;
+      --space-5xl: 64px;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 18px;
+      --radius-full: 999px;
+
+      --shadow-xs: 0 1px 0 rgba(30, 37, 33, 0.04);
+      --shadow-sm: 0 1px 2px rgba(30, 37, 33, 0.05), 0 8px 20px -12px rgba(30, 37, 33, 0.14);
+      --shadow-md: 0 1px 0 rgba(30, 37, 33, 0.03), 0 24px 48px -32px rgba(30, 37, 33, 0.28);
+
+      --container-max: 1320px;
+      --gutter: 40px;
+      --workspace-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+      --pane-pad-x: 36px;
+      --pane-pad-y: 32px;
+      --textarea-min-h: 272px;
+      --measure: 62ch;
+
+      --control-sm: 36px;
+      --control-md: 44px;
+      --control-lg: 48px;
+      --icon-sm: 14px;
+      --icon-md: 16px;
+      --icon-lg: 20px;
+      --icon-xl: 24px;
+      --icon-brand: 40px;
+
+      --focus-width: 2px;
+      --focus-offset: 2px;
+      --focus-offset-primary: 3px;
+
+      --duration-fast: 120ms;
+      --duration-base: 180ms;
+      --duration-slow: 260ms;
+      --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @media (max-width: 1279px) {
+      :root {
+        --gutter: 32px;
+        --pane-pad-x: 28px;
+        --pane-pad-y: 28px;
+        --textarea-min-h: 244px;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      :root {
+        --gutter: 24px;
+        --textarea-min-h: 232px;
+      }
+    }
+
+    @media (max-width: 767px) {
+      :root {
+        --gutter: 20px;
+        --pane-pad-x: 24px;
+        --pane-pad-y: 24px;
+        --textarea-min-h: 224px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --gutter: 16px;
+        --pane-pad-x: 18px;
+        --pane-pad-y: 22px;
+        --textarea-min-h: 220px;
+        --text-heading: 1.5rem;
+      }
+    }
+
+    @media (max-width: 359px) {
+      :root {
+        --pane-pad-x: 16px;
+        --pane-pad-y: 20px;
+        --textarea-min-h: 204px;
+      }
+    }
+
+    /* ── База ─────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      line-height: var(--leading-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+    }
+    h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; }
+    button, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    a { color: inherit; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+    ::selection { background: var(--color-selection); color: var(--color-text); }
+    :focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+    .sr-only {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .skip-link {
+      position: fixed;
+      top: 12px; left: 16px;
+      z-index: 100;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-size: var(--text-small);
+      font-weight: 600;
+      text-decoration: none;
+      transform: translateY(-200%);
+    }
+    .skip-link:focus { transform: none; }
+
+    /* ── Демо-панель (вне продукта) ───────────────────────────────────── */
+    .demo-bar {
+      background: #1E2521;
+      color: #FCFAF5;
+      border-bottom: 1px solid #0F1411;
+    }
+    .demo-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 20px;
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+    .demo-label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      min-width: 0;
+    }
+    .demo-badge {
+      padding: 4px 9px;
+      border-radius: var(--radius-full);
+      background: #FCFAF5;
+      color: #1E2521;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .demo-note {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #D9D5CA;
+    }
+    .demo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      min-width: 0;
+    }
+    .demo-states { display: flex; flex-wrap: wrap; gap: 8px; }
+    .demo-chip {
+      appearance: none;
+      min-height: 36px;
+      padding: 5px 12px;
+      border: 1px solid #7E857E;
+      border-radius: var(--radius-full);
+      background: transparent;
+      color: #FCFAF5;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+    }
+    .demo-chip:hover { background: rgba(252, 250, 245, 0.12); border-color: #FCFAF5; }
+    .demo-chip[aria-pressed="true"] { background: #FCFAF5; color: #1E2521; border-color: #FCFAF5; }
+    .demo-select-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .demo-select-label { font-size: 12.5px; line-height: 1.3; color: #D9D5CA; white-space: nowrap; }
+    .demo-select {
+      appearance: none;
+      min-height: 36px;
+      max-width: 100%;
+      padding: 5px 30px 5px 10px;
+      border: 1px solid #7E857E;
+      border-radius: 8px;
+      background: #1E2521 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%23FCFAF5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center;
+      color: #FCFAF5;
+      font-size: 12.5px;
+      line-height: 1.2;
+    }
+    .demo-select option { background: #1E2521; color: #FCFAF5; }
+    .demo-select:disabled { opacity: 0.5; cursor: not-allowed; }
+    .demo-bar :focus-visible { outline-color: #FCFAF5; outline-offset: 2px; }
+
+    /* ── Шапка ────────────────────────────────────────────────────────── */
+    .site-header { border-bottom: 1px solid var(--color-border); }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      min-height: 84px;
+      padding-block: 18px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+    .brand-mark { width: var(--icon-brand); height: var(--icon-brand); flex: none; }
+    .brand-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      line-height: 1;
+      letter-spacing: -0.012em;
+      color: var(--color-text);
+    }
+    .brand-tagline {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      line-height: 1.25;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--color-text-2);
+    }
+
+    /* ── Вступление ───────────────────────────────────────────────────── */
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      align-items: end;
+      gap: 20px 56px;
+      padding-top: 44px;
+      padding-bottom: 28px;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: var(--text-caption);
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: var(--tracking-caption);
+      text-transform: uppercase;
+      color: var(--color-primary);
+    }
+    h1 {
+      margin-top: 12px;
+      font-family: var(--font-display);
+      font-size: var(--text-display);
+      font-weight: 400;
+      line-height: var(--leading-display);
+      letter-spacing: var(--tracking-display);
+      color: var(--color-text);
+      text-wrap: balance;
+    }
+    .h1-dot { color: var(--color-primary); }
+    .lead {
+      max-width: 52ch;
+      padding-bottom: 4px;
+      font-size: var(--text-body);
+      line-height: 1.65;
+      color: var(--color-text-2);
+      text-wrap: pretty;
+    }
+
+    /* ── Разворот ─────────────────────────────────────────────────────── */
+    .workspace {
+      display: grid;
+      grid-template-columns: var(--workspace-columns);
+      margin-bottom: 48px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      background: var(--color-surface);
+      box-shadow: var(--shadow-md);
+      overflow: clip;
+      scroll-margin-top: 20px;
+    }
+    .workspace:focus { outline: none; }
+    .workspace:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+    .pane {
+      position: relative;
+      min-width: 0;
+      padding: var(--pane-pad-y) var(--pane-pad-x);
+    }
+    .pane-draft { display: flex; flex-direction: column; }
+    .pane-protocol {
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--color-border);
+      background: var(--color-surface);
+    }
+    .pane-protocol::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 32px;
+      width: 2px;
+      height: 48px;
+      border-radius: 0 2px 2px 0;
+      background: var(--color-primary);
+    }
+    .pane-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 4px 16px;
+    }
+    .pane-title {
+      margin-top: 8px;
+      font-family: var(--font-display);
+      font-size: var(--text-heading);
+      font-weight: 400;
+      line-height: var(--leading-heading);
+      letter-spacing: var(--tracking-heading);
+    }
+    .counter {
+      padding-bottom: 3px;
+      font-family: var(--font-mono);
+      font-size: var(--text-small);
+      line-height: 1.4;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .transcript {
+      display: block;
+      width: 100%;
+      min-height: var(--textarea-min-h);
+      margin-top: 18px;
+      padding: 16px 18px;
+      resize: vertical;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-2);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      line-height: 1.65;
+      transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+    }
+    .transcript::placeholder { color: var(--color-text-muted); opacity: 1; }
+    .transcript:hover:not(:read-only) { border-color: var(--color-text-2); }
+    .transcript:focus-visible { border-color: var(--color-focus); }
+    .transcript[aria-invalid="true"] { border-color: var(--color-warning); }
+    .transcript:read-only { cursor: default; }
+    .field-hint {
+      min-height: 20px;
+      margin-top: 10px;
+      font-size: var(--text-small);
+      line-height: var(--leading-small);
+      color: var(--color-text-muted);
+    }
+    .field-hint.is-warn { color: var(--color-warning); font-weight: 600; }
+    .draft-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px;
+      margin-top: 18px;
+    }
+    .draft-secondary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-left: -10px;
+    }
+    .draft-primary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+    .shortcut-hint {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+    }
+    kbd {
+      display: inline-block;
+      padding: 2px 5px;
+      border: 1px solid var(--color-border-strong);
+      border-radius: 4px;
+      background: var(--color-surface);
+      color: var(--color-text-2);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.25;
+    }
+
+    /* ── Кнопки ───────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: var(--control-md);
+      padding: 8px 16px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.25;
+      text-align: center;
+      text-decoration: none;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+    }
+    .btn-icon { width: var(--icon-md); height: var(--icon-md); flex: none; }
+    .btn-lg { min-height: var(--control-lg); padding: 10px 20px; font-size: 0.9375rem; }
+    .btn-primary { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+    .btn-primary:active:not(:disabled) { background: var(--color-primary-active); border-color: var(--color-primary-active); }
+    .btn-primary:disabled { background: var(--color-primary-soft); border-color: var(--color-primary-border); color: var(--color-text-2); }
+    .btn-secondary { background: var(--color-surface); border-color: var(--color-border-strong); color: var(--color-text); }
+    .btn-secondary:hover:not(:disabled) { background: var(--color-surface-2); border-color: var(--color-text-2); }
+    .btn-secondary:active:not(:disabled) { background: #EFEADF; }
+    .btn-secondary:disabled { background: var(--color-surface-2); border-color: var(--color-border); color: var(--color-text-muted); }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--color-primary); padding-inline: 10px; }
+    .btn-ghost:hover:not(:disabled) { background: var(--color-primary-soft); }
+    .btn-ghost:active:not(:disabled) { background: #DCE9E0; }
+    .btn-ghost:disabled { color: var(--color-text-muted); }
+    .btn-primary:focus-visible { outline-offset: var(--focus-offset-primary); }
+    .btn-spinner {
+      display: none;
+      width: 16px; height: 16px;
+      flex: none;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    .btn.is-loading .btn-spinner { display: inline-block; }
+    .btn.is-loading .btn-icon { display: none; }
+    .spinner {
+      width: 22px; height: 22px;
+      flex: none;
+      border: 2px solid var(--color-primary-border);
+      border-top-color: var(--color-primary);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Протокол: общее ──────────────────────────────────────────────── */
+    .protocol-content { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+    .result-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+    }
+    .state-title {
+      margin-top: 10px;
+      font-family: var(--font-display);
+      font-size: var(--text-heading);
+      font-weight: 400;
+      line-height: var(--leading-heading);
+      letter-spacing: var(--tracking-heading);
+      color: var(--color-text);
+      text-wrap: balance;
+    }
+    .state-title:focus { outline: none; }
+    .state-title:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 4px; border-radius: 4px; }
+    .state-text {
+      margin-top: 12px;
+      max-width: 46ch;
+      font-size: var(--text-body);
+      line-height: 1.65;
+      color: var(--color-text-2);
+      text-wrap: pretty;
+    }
+
+    /* ── Пустое состояние ─────────────────────────────────────────────── */
+    .state-idle { display: flex; flex: 1; flex-direction: column; }
+    .state-idle .state-title { max-width: 17ch; }
+    .blank-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: auto;
+      padding-top: 36px;
+    }
+    .blank-lines span { display: block; height: 1px; background: var(--color-border); }
+    .blank-lines span:nth-child(1) { width: 100%; }
+    .blank-lines span:nth-child(2) { width: 88%; }
+    .blank-lines span:nth-child(3) { width: 94%; }
+    .blank-lines span:nth-child(4) { width: 58%; }
+
+    /* ── Загрузка ─────────────────────────────────────────────────────── */
+    .state-loading { display: flex; flex: 1; flex-direction: column; }
+    .loading-box { margin: auto 0; padding: 32px 0 40px; max-width: 430px; }
+    .loading-head { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+    .loading-head .state-title { margin-top: 0; }
+    .loading-box .state-text { margin-top: 12px; }
+    .loading-box .btn { margin-top: 22px; }
+
+    /* ── Ошибка ───────────────────────────────────────────────────────── */
+    .state-error { display: flex; flex: 1; flex-direction: column; }
+    .error-icon { margin-top: 22px; color: var(--color-error); }
+    .error-icon svg { width: 24px; height: 24px; }
+    .error-body .state-title { margin-top: 10px; max-width: 20ch; }
+    .error-cause { margin-top: 12px; font-size: var(--text-body); font-weight: 600; line-height: 1.5; color: var(--color-text); }
+    .error-body .state-text { margin-top: 4px; }
+    .error-saved {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 16px;
+      font-size: var(--text-small);
+      line-height: 1.55;
+      color: var(--color-text-2);
+    }
+    .error-saved svg { width: var(--icon-md); height: var(--icon-md); flex: none; margin-top: 2px; color: var(--color-success); }
+    .error-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+    /* ── Готовая шапка результата ─────────────────────────────────────── */
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--text-small);
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .status-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: currentColor; }
+    .status-success { color: var(--color-success); }
+    .status-warning { color: var(--color-warning); }
+    .result-meta {
+      margin-top: 8px;
+      font-size: var(--text-small);
+      line-height: 1.5;
+      color: var(--color-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .stale-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      margin-top: 18px;
+      padding: 13px 14px 13px 16px;
+      border: 1px solid var(--color-warning-border);
+      border-left: 3px solid var(--color-warning);
+      border-radius: var(--radius-md);
+      background: var(--color-warning-soft);
+      color: var(--color-warning);
+    }
+    .stale-title { font-size: var(--text-small); font-weight: 700; line-height: 1.4; }
+    .stale-text { margin-top: 3px; font-size: var(--text-small); line-height: 1.55; color: var(--color-warning); text-wrap: pretty; }
+    .stale-banner .btn { flex: none; min-height: var(--control-md); padding-inline: 14px; font-size: var(--text-small); }
+    .protocol-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .protocol-toolbar .btn { min-height: var(--control-md); gap: 6px; padding-inline: 8px; font-size: var(--text-small); }
+    .protocol-toolbar .btn-primary { padding-inline: 12px; }
+    .protocol-toolbar .btn-icon { width: var(--icon-sm); height: var(--icon-sm); }
+    .protocol-toolbar .btn-ghost:first-child { margin-left: -8px; }
+    .protocol-toolbar .btn:last-child { margin-right: -8px; }
+    .protocol-body { display: flex; flex-direction: column; gap: 28px; margin-top: 24px; }
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: var(--text-caption);
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: var(--tracking-caption);
+      text-transform: uppercase;
+      color: var(--color-text-2);
+    }
+    .sec-title::before { content: ""; width: 14px; height: 1px; flex: none; background: var(--color-primary); }
+    .sec-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--radius-full);
+      background: var(--color-primary-soft);
+      color: var(--color-primary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+    .summary-text {
+      max-width: var(--measure);
+      font-family: var(--font-display);
+      font-size: var(--text-summary);
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: -0.004em;
+      color: var(--color-text);
+      overflow-wrap: break-word;
+      text-wrap: pretty;
+    }
+
+    /* ── Задачи ───────────────────────────────────────────────────────── */
+    .task-list { margin: 8px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--color-border); }
+    .task-row {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      column-gap: 12px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .task-num {
+      padding-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      color: var(--color-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .task-body { min-width: 0; }
+    .task-title {
+      font-family: var(--font-sans);
+      font-size: var(--text-task);
+      font-weight: 600;
+      line-height: 1.45;
+      letter-spacing: -0.003em;
+      color: var(--color-text);
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+    }
+    .task-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 12px;
+      margin-top: 4px;
+    }
+    .task-meta {
+      display: flex;
+      flex: 1 1 auto;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 16px;
+      min-width: 0;
+    }
+    .meta-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; }
+    .meta-item dt { font-size: var(--text-small); line-height: 1.5; color: var(--color-text-muted); white-space: nowrap; }
+    .meta-item dd { font-size: var(--text-small); font-weight: 600; line-height: 1.5; color: var(--color-text); overflow-wrap: anywhere; }
+    .meta-item dd.is-empty { font-weight: 400; color: var(--color-text-muted); }
+    .quote-toggle {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      margin: 0 -8px 0 auto;
+      padding: 8px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--color-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-small);
+      font-weight: 600;
+      line-height: 1.3;
+      text-align: left;
+      transition: background-color var(--duration-fast) var(--ease-standard);
+    }
+    .quote-toggle:hover { background: var(--color-primary-soft); }
+    .quote-toggle .q-icon { width: var(--icon-sm); height: var(--icon-sm); flex: none; }
+    .quote-toggle .chev { width: var(--icon-sm); height: var(--icon-sm); flex: none; transition: transform var(--duration-base) var(--ease-standard); }
+    .quote-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+    .quote-panel {
+      margin: 8px 0 0;
+      padding: 4px 0 4px 16px;
+      border-left: 2px solid var(--color-primary);
+    }
+    .quote-panel:not([hidden]) { animation: quote-in var(--duration-base) var(--ease-out); }
+    @keyframes quote-in {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: none; }
+    }
+    .quote-label {
+      margin-bottom: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+    .quote-text {
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      line-height: 1.55;
+      color: var(--color-text-2);
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+    }
+    .notice {
+      margin-top: 10px;
+      padding: 16px 18px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-2);
+    }
+    .notice-title { font-size: var(--text-body); font-weight: 600; line-height: 1.45; color: var(--color-text); }
+    .notice-text { margin-top: 6px; max-width: 56ch; font-size: var(--text-small); line-height: 1.6; color: var(--color-text-2); text-wrap: pretty; }
+    .protocol-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding-top: 16px;
+      border-top: 1px solid var(--color-border);
+      font-size: var(--text-small);
+      line-height: 1.55;
+      color: var(--color-text-muted);
+    }
+    .protocol-note svg { width: var(--icon-md); height: var(--icon-md); flex: none; margin-top: 2px; }
+
+    /* ── Подвал ───────────────────────────────────────────────────────── */
+    .site-footer { border-top: 1px solid var(--color-border); }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 24px;
+      padding-top: 24px;
+      padding-bottom: 24px;
+      font-size: var(--text-small);
+      line-height: 1.55;
+      color: var(--color-text-2);
+    }
+    .footer-brand { font-family: var(--font-display); font-size: 0.9375rem; color: var(--color-text); }
+    .footer-note { color: var(--color-text-2); }
+
+    /* ── Тост ─────────────────────────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: min(420px, calc(100vw - 32px));
+      min-height: 48px;
+      padding: 8px 10px 8px 16px;
+      border-radius: var(--radius-md);
+      background: var(--color-text);
+      color: var(--color-on-primary);
+      box-shadow: var(--shadow-md);
+      font-size: var(--text-small);
+      font-weight: 500;
+      line-height: 1.45;
+    }
+    #toast-msg { padding-block: 4px; min-width: 0; overflow-wrap: anywhere; }
+    .toast:not([hidden]) { animation: toast-in var(--duration-base) var(--ease-out); }
+    .toast-action {
+      min-height: 44px;
+      flex: none;
+      margin: -4px 0;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--color-on-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-small);
+      font-weight: 600;
+      line-height: 1.25;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      white-space: nowrap;
+    }
+    .toast-action:hover { background: rgba(252, 250, 245, 0.14); }
+    .toast :focus-visible { outline-color: var(--color-on-primary); }
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Адаптация ────────────────────────────────────────────────────── */
+    @media (max-width: 1319px) {
+      .intro { gap: 20px 44px; }
+    }
+
+    @media (max-width: 1100px) {
+      .intro { column-gap: 32px; }
+    }
+
+    @media (max-width: 1023px) {
+      .intro { padding-bottom: 24px; }
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .pane-protocol { border-left: 0; border-top: 1px solid var(--color-border); }
+      .pane-protocol::before {
+        left: var(--pane-pad-x);
+        top: -1px;
+        width: 48px;
+        height: 2px;
+        border-radius: 0 0 2px 2px;
+      }
+      .blank-lines { padding-top: 28px; }
+    }
+
+    @media (max-width: 900px) {
+      .intro { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
+      .lead { max-width: 62ch; padding-bottom: 0; }
+      h1 { max-width: 22ch; }
+    }
+
+    @media (max-width: 767px) {
+      .header-inner { min-height: 72px; padding-block: 16px; }
+      .intro { padding-top: 28px; padding-bottom: 20px; }
+      .workspace { margin-bottom: 32px; }
+    }
+
+    @media (max-width: 600px) {
+      .demo-inner { padding-top: 12px; padding-bottom: 12px; gap: 10px 12px; }
+      .demo-chip { min-height: 40px; padding: 6px 12px; }
+      .demo-select { min-height: 40px; }
+      .demo-select-wrap { flex: 1 1 100%; }
+      .demo-select { flex: 1 1 auto; }
+      .brand-name { font-size: 1.375rem; }
+      .brand-tagline { font-size: 0.625rem; letter-spacing: 0.11em; }
+      .intro { padding-top: 24px; padding-bottom: 16px; gap: 10px; }
+      h1 { margin-top: 10px; }
+      .workspace { margin-bottom: 28px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); scroll-margin-top: 10px; }
+      .transcript { padding: 14px; font-size: 1rem; line-height: 1.6; }
+      .draft-footer { flex-direction: column; align-items: stretch; gap: 12px; }
+      .draft-secondary { margin-left: -10px; }
+      .draft-primary { flex-direction: column; align-items: stretch; gap: 0; }
+      .draft-primary .btn { width: 100%; }
+      .shortcut-hint { display: none; }
+      .state-text { max-width: none; }
+      .loading-box { padding: 24px 0 28px; }
+      .state-idle .state-title { max-width: 19ch; }
+      .blank-lines { padding-top: 24px; gap: 12px; }
+      .stale-banner { flex-direction: column; align-items: stretch; gap: 12px; }
+      .stale-banner .btn { width: 100%; }
+      .protocol-toolbar { flex-direction: column; align-items: stretch; gap: 8px; margin-top: 16px; }
+      .protocol-toolbar .btn { width: 100%; min-height: var(--control-md); white-space: normal; padding-inline: 14px; }
+      .protocol-toolbar .btn-ghost:first-child,
+      .protocol-toolbar .btn:last-child { margin-inline: 0; }
+      .protocol-body { gap: 24px; margin-top: 20px; }
+      .task-row { grid-template-columns: 26px minmax(0, 1fr); column-gap: 10px; padding: 16px 0; }
+      .task-num { padding-top: 3px; }
+      .task-meta-row { flex-direction: column; align-items: stretch; gap: 2px; margin-top: 8px; }
+      .task-meta { flex: none; flex-direction: column; align-items: flex-start; gap: 3px; }
+      .quote-toggle { margin: 2px 0 -6px -8px; }
+      .quote-panel { padding-left: 14px; }
+      .notice { padding: 14px 16px; }
+      .toast { left: 16px; right: 16px; bottom: 16px; max-width: none; }
+      .toast-action { min-height: 44px; margin: -6px 0; }
+      .footer-inner { flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 20px; padding-bottom: 20px; }
+    }
+
+    @media (max-width: 420px) {
+      .error-actions { flex-direction: column; align-items: stretch; }
+      .error-actions .btn { width: 100%; }
+    }
+
+    @media (max-width: 359px) {
+      .brand { gap: 10px; }
+      .task-row { grid-template-columns: 24px minmax(0, 1fr); column-gap: 8px; }
+      .quote-toggle { padding-inline: 6px; margin-left: -6px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .spinner, .btn-spinner { animation: none !important; }
+      .toast:not([hidden]) { animation: none !important; }
+    }
+  </style>
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#workspace">Перейти к рабочей области</a>
+
+  <!-- Демо-панель: не часть продуктового интерфейса -->
+  <div class="demo-bar" role="region" aria-label="Панель состояний прототипа">
+    <div class="container demo-inner">
+      <div class="demo-label">
+        <span class="demo-badge">Демо-режим</span>
+        <span class="demo-note">Прототип · данные вымышлены · без AI-запросов</span>
+      </div>
+      <div class="demo-controls">
+        <div class="demo-states" role="group" aria-label="Состояния прототипа">
+          <button type="button" class="demo-chip" data-demo="empty" aria-pressed="false">Пусто</button>
+          <button type="button" class="demo-chip" data-demo="draft" aria-pressed="false">Черновик</button>
+          <button type="button" class="demo-chip" data-demo="loading" aria-pressed="false">Загрузка</button>
+          <button type="button" class="demo-chip" data-demo="success" aria-pressed="false">Готово</button>
+          <button type="button" class="demo-chip" data-demo="noTasks" aria-pressed="false">Без задач</button>
+          <button type="button" class="demo-chip" data-demo="error" aria-pressed="false">Ошибка</button>
+          <button type="button" class="demo-chip" data-demo="stale" aria-pressed="false">Устарело</button>
+        </div>
+        <label class="demo-select-wrap" for="error-kind">
+          <span class="demo-select-label">Причина ошибки</span>
+          <select id="error-kind" class="demo-select" disabled>
+            <option value="timeout">Сервис не ответил</option>
+            <option value="rate">Слишком много запросов</option>
+            <option value="invalid">Неожиданный ответ</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="MeetingBrief — AI-протокол встреч">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <rect width="40" height="40" rx="11" fill="#1C4A38"/>
+          <path d="M9.5 13.5h15.5M9.5 19.5h10.5" fill="none" stroke="#FCFAF5" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M22.5 25.2l3.1 3.1 6.6-7.6" fill="none" stroke="#CFE0D5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">MeetingBrief</span>
+          <span class="brand-tagline">AI-протокол встреч</span>
+        </span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="intro container" aria-labelledby="hero-title">
+      <div class="intro-main">
+        <p class="eyebrow">Расшифровка → протокол</p>
+        <h1 id="hero-title">Из расшифровки — ясный протокол встречи<span class="h1-dot">.</span></h1>
+      </div>
+      <p class="lead">Вставьте текст встречи — MeetingBrief выделит главное, соберёт задачи с ответственными и сроками и покажет цитаты для проверки.</p>
+    </section>
+
+    <div class="container">
+      <section class="workspace" id="workspace" tabindex="-1" aria-label="Рабочая область: расшифровка и протокол">
+        <section class="pane pane-draft" aria-labelledby="draft-title">
+          <header class="pane-head">
+            <div>
+              <p class="eyebrow">01 · Черновик</p>
+              <h2 class="pane-title" id="draft-title">Расшифровка встречи</h2>
+            </div>
+            <p class="counter" id="char-counter">0 / 12 000 знаков</p>
+          </header>
+
+          <label class="sr-only" for="transcript">Текст расшифровки встречи</label>
+          <textarea id="transcript" class="transcript" name="transcript" rows="10" maxlength="12000" spellcheck="false"
+            placeholder="Вставьте расшифровку встречи: реплики спикеров, тезисы или заметки. Минимум 1 000 знаков."
+            aria-describedby="input-hint char-counter" aria-keyshortcuts="Control+Enter Meta+Enter"></textarea>
+          <p class="field-hint" id="input-hint">Вставьте расшифровку — минимум 1 000 знаков.</p>
+
+          <div class="draft-footer">
+            <div class="draft-secondary">
+              <button type="button" class="btn btn-ghost" id="example-btn">
+                <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M11.5 2.5H6A1.5 1.5 0 0 0 4.5 4v12A1.5 1.5 0 0 0 6 17.5h8a1.5 1.5 0 0 0 1.5-1.5V7.5l-4-5Z"/>
+                  <path d="M11.5 2.5v5h4"/><path d="M10 10v5M7.5 12.5h5"/>
+                </svg>
+                Вставить пример
+              </button>
+              <button type="button" class="btn btn-ghost" id="clear-btn" disabled>
+                <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M3.5 5.5h13"/><path d="M8 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5"/>
+                  <path d="m5.5 5.5.7 10a1.5 1.5 0 0 0 1.5 1.4h4.6a1.5 1.5 0 0 0 1.5-1.4l.7-10"/><path d="M8.5 8.5v5M11.5 8.5v5"/>
+                </svg>
+                Очистить
+              </button>
+            </div>
+            <div class="draft-primary">
+              <span class="shortcut-hint" id="shortcut-hint" aria-hidden="true"><kbd id="mod-key">Ctrl</kbd> + <kbd>Enter</kbd></span>
+              <button type="button" class="btn btn-primary btn-lg" id="analyze-btn" disabled>
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span id="analyze-label">Собрать протокол</span>
+                <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M4 10h12"/><path d="m11 5 5 5-5 5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane pane-protocol" id="protocol-panel" aria-label="Протокол встречи">
+          <div class="protocol-content" id="protocol-content"></div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">MeetingBrief · AI-протокол встреч</p>
+      <p class="footer-note">Проверяйте формулировки по цитатам: AI может ошибаться.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden>
+    <span id="toast-msg"></span>
+    <button type="button" class="toast-action" id="toast-action" hidden>Вернуть</button>
+  </div>
+  <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         Демонстрационные данные. Все совпадения вымышлены.
+         Реальных запросов к AI и сети нет: прототип лишь показывает состояния.
+         ===================================================================== */
+      const MIN_LEN = 1000;
+      const MAX_LEN = 12000;
+      const LOADING_MS = 3000;
+
+      const DEMO = {
+        transcriptShort: 'Обсудили запуск личного кабинета. Дизайн почти готов, разработка идёт по плану. Нужно ещё согласовать тексты писем и подключить оплату. Подробности обсудим на следующей встрече.',
+
+        transcriptSuccess: [
+          'Анна: Коллеги, добрый день. Собрались, чтобы зафиксировать план запуска личного кабинета для партнёров «Северного контура». Напомню, что публичный запуск планируем на конец января, и сдвигать его мы не хотим.',
+          'Михаил: По дизайну осталось два спорных момента: пустое состояние заказов и подсказки в форме оплаты. Основную часть макета я уже собрал. Финальную версию передам в разработку до 18 декабря.',
+          'Анна: Хорошо, Михаил, зафиксируем так: подготовить финальную версию макета личного кабинета для передачи в разработку нужно до 18 декабря.',
+          'Ольга: Со стороны разработки могу сказать, что тестовый контур готов примерно на две трети. Чтобы проверить сценарий оплаты целиком, нужно подключить платёжного провайдера в тестовом режиме.',
+          'Анна: Ольга, подключите, пожалуйста, оплату на тестовом контуре. Жёсткого дедлайна пока нет, но чем раньше, тем лучше.',
+          'Ольга: Принято, возьму на себя.',
+          'Дмитрий: У меня вопрос по коммуникациям. Мы ещё не обсуждали обучающую рассылку для партнёров. Им нужно объяснить, что меняется в личном кабинете и какие документы понадобятся для подключения.',
+          'Анна: Дмитрий, согласуйте план обучающей рассылки для партнёров до 25 декабря. Первый выпуск можно отправить сразу после новогодних праздников.',
+          'Дмитрий: Хорошо, план и тезисы пришлю Анне на согласование.',
+          'Анна: Ещё один момент — тексты уведомлений о статусе заказа. Сейчас в письмах указаны старые сроки доставки, а в личном кабинете уже новые. По текстам уведомлений: надо сверить формулировки со сроками доставки, чтобы не было расхождений. Ответственного пока не назначили, но до 22 декабря это нужно закрыть.',
+          'Ольга: Я могу подсветить, где именно расходятся сроки, но финально проверить все письма не успеваю.',
+          'Анна: Тогда так и оставим: задачу фиксируем без ответственного, на следующей встрече вернёмся. И последнее: если по ходу работы появятся спорные формулировки в письмах клиентам, выносим их на обсуждение, а не решаем в переписке. На этом всё, спасибо.'
+        ].join('\n\n'),
+
+        transcriptOutdated: [
+          'Анна: Коллеги, добрый день. Собрались, чтобы зафиксировать план запуска личного кабинета для партнёров «Северного контура». Напомню, что публичный запуск планируем на конец января, и сдвигать его мы не хотим.',
+          'Михаил: По дизайну осталось два спорных момента: пустое состояние заказов и подсказки в форме оплаты. Основную часть макета я уже собрал. Финальную версию передам в разработку до 18 декабря.',
+          'Анна: Хорошо, Михаил, зафиксируем так: подготовить финальную версию макета личного кабинета для передачи в разработку нужно до 18 декабря.',
+          'Ольга: Со стороны разработки могу сказать, что тестовый контур готов примерно на две трети. Чтобы проверить сценарий оплаты целиком, нужно подключить платёжного провайдера в тестовом режиме.',
+          'Анна: Ольга, подключите, пожалуйста, оплату на тестовом контуре. Жёсткого дедлайна пока нет, но чем раньше, тем лучше.',
+          'Ольга: Принято, возьму на себя.',
+          'Дмитрий: У меня вопрос по коммуникациям. Мы ещё не обсуждали обучающую рассылку для партнёров. Им нужно объяснить, что меняется в личном кабинете и какие документы понадобятся для подключения.',
+          'Анна: Дмитрий, согласуйте план обучающей рассылки для партнёров до 25 декабря. Первый выпуск можно отправить сразу после новогодних праздников.',
+          'Дмитрий: Хорошо, план и тезисы пришлю Анне на согласование.',
+          'Анна: Ещё один момент — тексты уведомлений о статусе заказа. Сейчас в письмах указаны старые сроки доставки, а в личном кабинете уже новые. По текстам уведомлений: надо сверить формулировки со сроками доставки, чтобы не было расхождений. Ответственного пока не назначили, но до 22 декабря это нужно закрыть.',
+          'Ольга: Я могу подсветить, где именно расходятся сроки, но финально проверить все письма не успеваю.',
+          'Анна: Тогда так и оставим: задачу фиксируем без ответственного, на следующей встрече вернёмся. И последнее: если по ходу работы появятся спорные формулировки в письмах клиентам, выносим их на обсуждение, а не решаем в переписке. На этом всё, спасибо.',
+          'Анна: Дополнение после встречи: срок по макету сдвигается на 20 декабря, остальные договорённости в силе.'
+        ].join('\n\n'),
+
+        transcriptNoTasks: [
+          'Модератор: Сегодня мы собрались, чтобы поговорить о том, как бренд воспринимается партнёрами и клиентами. Это не встреча по плану работ, а свободное обсуждение впечатлений и наблюдений. Важно услышать разные точки зрения, поэтому давайте не спешить с выводами.',
+          'Марина, партнёрский отдел: Если честно, в последнее время мне кажется, что мы говорим о себе слишком официально. В презентациях много общих слов про экосистему и синергию, а конкретной пользы для партнёра мало. Партнёры часто спрашивают, что именно они получат и как быстро.',
+          'Илья, маркетинг: Я согласен с Мариной. Наши материалы выглядят солидно, но читать их тяжело. Особенно это заметно в письмах: длинные абзацы, канцелярские обороты, много прилагательных и почти нет примеров. При этом визуальный стиль мне нравится, он спокойный и не похож на типичные рассылки.',
+          'Марина, партнёрский отдел: Мне кажется, проблема не в цветах и шрифтах, а в том, что мы пытаемся рассказать сразу обо всём. Человек открывает письмо и не понимает, что от него требуется. Может быть, стоит писать короче и начинать с главного.',
+          'Илья, маркетинг: Возможно. Но я бы не стал делать поспешных выводов. Сначала нужно понять, какие материалы партнёры действительно читают, а какие пролистывают. У меня нет точных цифр под рукой, поэтому любые решения сейчас будут основаны на ощущениях.',
+          'Модератор: Это важное замечание. Мы не принимаем решений сегодня. Давайте просто зафиксируем, что тема восприятия бренда кажется участникам значимой и что для разговора о конкретных изменениях нужны дополнительные данные.',
+          'Марина, партнёрский отдел: Согласна. Мне было полезно услышать, что Илья видит ту же проблему. Возможно, стоит вернуться к этому разговору позже, когда будет больше информации.',
+          'Илья, маркетинг: Да, давайте не торопиться. Если у кого-то появятся примеры удачных писем или презентаций, будет интересно посмотреть.',
+          'Модератор: Спасибо всем за откровенность. На этом заканчиваем.'
+        ].join('\n\n'),
+
+        success: {
+          summary: [
+            'Участники зафиксировали план запуска личного кабинета и решили не сдвигать публичный запуск в конце января.',
+            'Михаил подготовит финальный макет до 18 декабря, Ольга подключит оплату на тестовом контуре, Дмитрий согласует план рассылки для партнёров до 25 декабря.',
+            'Тексты уведомлений о статусе заказа нужно сверить со сроками доставки до 22 декабря; ответственный пока не назначен.'
+          ].join(' '),
+          tasks: [
+            {
+              title: 'Подготовить финальную версию макета личного кабинета для передачи в разработку',
+              assignee: 'Михаил',
+              deadline: 'до 18 декабря 2026',
+              quote: 'Хорошо, Михаил, зафиксируем так: подготовить финальную версию макета личного кабинета для передачи в разработку нужно до 18 декабря.'
+            },
+            {
+              title: 'Сверить тексты уведомлений о статусе заказа со сроками доставки',
+              assignee: null,
+              deadline: 'до 22 декабря 2026',
+              quote: 'По текстам уведомлений: надо сверить формулировки со сроками доставки, чтобы не было расхождений. Ответственного пока не назначили, но до 22 декабря это нужно закрыть.'
+            },
+            {
+              title: 'Подключить оплату на тестовом контуре',
+              assignee: 'Ольга',
+              deadline: null,
+              quote: 'Ольга, подключите, пожалуйста, оплату на тестовом контуре. Жёсткого дедлайна пока нет, но чем раньше, тем лучше.'
+            },
+            {
+              title: 'Согласовать план обучающей рассылки для партнёров',
+              assignee: 'Дмитрий',
+              deadline: 'до 25 декабря 2026',
+              quote: 'Дмитрий, согласуйте план обучающей рассылки для партнёров до 25 декабря. Первый выпуск можно отправить сразу после новогодних праздников.'
+            }
+          ]
+        },
+
+        noTasks: {
+          summary: [
+            'Участники обсудили, как бренд воспринимается партнёрами и клиентами.',
+            'Марина и Илья сошлись в том, что материалы выглядят солидно, но написаны слишком официально и перегружены общими словами; визуальный стиль при этом не вызывает нареканий.',
+            'Конкретных решений не принимали: для выводов не хватает данных о том, какие материалы партнёры действительно читают. Разговор предложили продолжить позже, когда появится больше информации и примеров.'
+          ].join(' '),
+          tasks: []
+        }
+      };
+
+      const ERRORS = {
+        timeout: {
+          title: 'Сервис не ответил вовремя',
+          body: 'Сборка заняла больше 45 секунд. Расшифровка осталась в черновике — попробуйте повторить.'
+        },
+        rate: {
+          title: 'Слишком много запросов',
+          body: 'За последнюю минуту отправлено слишком много расшифровок. Подождите минуту и нажмите «Повторить».'
+        },
+        invalid: {
+          title: 'Сервис вернул неожиданный ответ',
+          body: 'Не получилось разобрать результат. Расшифровка сохранена — попробуйте повторить сборку.'
+        }
+      };
+
+      const DEMO_LABELS = {
+        empty: 'Пусто',
+        draft: 'Черновик',
+        loading: 'Загрузка',
+        success: 'Готово',
+        noTasks: 'Без задач',
+        error: 'Ошибка',
+        stale: 'Устарело'
+      };
+
+      /* ── Ссылки на DOM ─────────────────────────────────────────────── */
+      const ta = document.getElementById('transcript');
+      const counter = document.getElementById('char-counter');
+      const hint = document.getElementById('input-hint');
+      const exampleBtn = document.getElementById('example-btn');
+      const clearBtn = document.getElementById('clear-btn');
+      const analyzeBtn = document.getElementById('analyze-btn');
+      const analyzeLabel = document.getElementById('analyze-label');
+      const modKey = document.getElementById('mod-key');
+      const protocolPanel = document.getElementById('protocol-panel');
+      const protocolContent = document.getElementById('protocol-content');
+      const errorSelect = document.getElementById('error-kind');
+      const announcer = document.getElementById('announcer');
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastActionBtn = document.getElementById('toast-action');
+      const demoChips = Array.from(document.querySelectorAll('.demo-chip'));
+
+      /* ── Состояние ─────────────────────────────────────────────────── */
+      // phase: empty | draft | ready | loading | success | noTasks | error | stale
+      let phase = 'empty';
+      let errorKind = 'timeout';
+      let lastResult = null;
+      let loadingTimer = null;
+      let autoScrollAfterLoad = false;
+      let undoSnapshot = null;
+      let toastTimer = null;
+      let toastAction = null;
+      let toastActionIsUndo = false;
+
+      /* ── Вспомогательные функции ───────────────────────────────────── */
+      const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
+      const plural = (n, one, few, many) => {
+        const n10 = n % 10;
+        const n100 = n % 100;
+        if (n10 === 1 && n100 !== 11) return one;
+        if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return few;
+        return many;
+      };
+      const taskWord = (n) => plural(n, 'задача', 'задачи', 'задач');
+      const charWord = (n) => plural(n, 'знак', 'знака', 'знаков');
+      const missingWord = (n) => ((n % 10 === 1 && n % 100 !== 11) ? 'знака' : 'знаков');
+      const isTextValid = () => ta.value.length >= MIN_LEN && ta.value.length <= MAX_LEN;
+      const makeResult = (kind, transcript) => ({
+        kind,
+        data: kind === 'noTasks' ? DEMO.noTasks : DEMO.success,
+        transcript,
+        charCount: transcript.length
+      });
+      const metaLine = (result) => {
+        const count = result.data.tasks.length;
+        return `${count} ${taskWord(count)} · ${fmt(result.charCount)} ${charWord(result.charCount)} расшифровки`;
+      };
+      const announce = (message) => {
+        announcer.textContent = '';
+        window.setTimeout(() => { announcer.textContent = message; }, 30);
+      };
+
+      /* ── Иконки (inline SVG, без внешних библиотек) ────────────────── */
+      const ICON_DOWNLOAD = '<svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 3.5v9"/><path d="m6.5 9.5 3.5 3.5 3.5-3.5"/><path d="M4 16.5h12"/></svg>';
+      const ICON_RETRY = '<svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15.5 7.5A6.5 6.5 0 1 0 16 11.8"/><path d="M15.5 3.5v4h-4"/></svg>';
+      const ICON_STOP = '<svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5.5" y="5.5" width="9" height="9" rx="1.6"/></svg>';
+      const ICON_CHECK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.5"/><path d="m6.8 10.2 2.2 2.2 4.2-4.6"/></svg>';
+      const ICON_ALERT = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.6"/><path d="M10 6v4.8"/><circle cx="10" cy="13.9" r="0.7" fill="currentColor" stroke="none"/></svg>';
+      const ICON_INFO = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.5"/><path d="M10 9.2v4.2"/><circle cx="10" cy="6.6" r="0.7" fill="currentColor" stroke="none"/></svg>';
+      const ICON_QUOTE = '<svg class="q-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6.6 3.5C4.2 4.6 2.8 6.6 2.8 9.2V12.5h4.5V8H4.9c.1-1.2.7-2.1 2-2.8l-.3-1.7Zm6.6 0c-2.4 1.1-3.8 3.1-3.8 5.7v3.3h4.5V8h-2.4c.1-1.2.7-2.1 2-2.8l-.3-1.7Z"/></svg>';
+      const ICON_CHEV = '<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4"/></svg>';
+
+      /* ── Markdown ──────────────────────────────────────────────────── */
+      function taskBlock(task, index, withQuote) {
+        const lines = [
+          `${index + 1}. **${task.title}**`,
+          `   - Ответственный: ${task.assignee || 'не указан'}`,
+          `   - Срок: ${task.deadline || 'не указан'}`
+        ];
+        if (withQuote) lines.push(`   - Цитата: «${task.quote}»`);
+        return lines.join('\n');
+      }
+      function buildTasksMarkdown(data) {
+        if (!data.tasks.length) return '';
+        return data.tasks.map((task, i) => taskBlock(task, i, false)).join('\n\n') + '\n';
+      }
+      function buildFullMarkdown(data) {
+        const tasksPart = data.tasks.length
+          ? data.tasks.map((task, i) => taskBlock(task, i, true)).join('\n\n')
+          : 'Согласованных поручений не обнаружено.';
+        return `# Протокол встречи\n\n## Резюме\n\n${data.summary}\n\n## Задачи\n\n${tasksPart}\n\n---\n\nAI может ошибаться: проверяйте формулировки по цитатам из расшифровки.\n`;
+      }
+
+      /* ── Левая колонка ─────────────────────────────────────────────── */
+      function renderLeft() {
+        const len = ta.value.length;
+        const loading = phase === 'loading';
+        const invalid = len > 0 && len < MIN_LEN;
+
+        counter.textContent = `${fmt(len)} / 12\u00A0000 знаков`;
+
+        if (len === 0) {
+          hint.textContent = 'Вставьте расшифровку — минимум 1 000 знаков.';
+        } else if (len < MIN_LEN) {
+          const missing = MIN_LEN - len;
+          hint.textContent = `Текст слишком короткий: до минимума не хватает ${fmt(missing)} ${missingWord(missing)}.`;
+        } else {
+          hint.textContent = 'Минимум 1 000 знаков. Сборка запускается вручную.';
+        }
+        hint.classList.toggle('is-warn', invalid);
+        if (invalid) ta.setAttribute('aria-invalid', 'true');
+        else ta.removeAttribute('aria-invalid');
+
+        ta.readOnly = loading;
+        exampleBtn.disabled = loading;
+        clearBtn.disabled = loading || len === 0;
+        analyzeBtn.disabled = loading || len < MIN_LEN || len > MAX_LEN;
+        analyzeBtn.classList.toggle('is-loading', loading);
+        if (loading) analyzeBtn.setAttribute('aria-busy', 'true');
+        else analyzeBtn.removeAttribute('aria-busy');
+        analyzeLabel.textContent = loading ? 'Собираем…' : 'Собрать протокол';
+      }
+
+      /* ── Правая колонка: шаблоны ───────────────────────────────────── */
+      function rightIdle() {
+        return `<div class="state-idle">
+          <div class="result-top"><p class="eyebrow">02 · Протокол</p></div>
+          <h2 class="state-title" id="idle-title">Здесь появится протокол встречи</h2>
+          <p class="state-text">Вставьте расшифровку в черновик и нажмите «Собрать протокол». Соберём резюме, задачи, ответственных и сроки — с цитатами из текста для проверки.</p>
+          <div class="blank-lines" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        </div>`;
+      }
+
+      function rightLoading() {
+        return `<div class="state-loading">
+          <div class="result-top"><p class="eyebrow">02 · Протокол</p></div>
+          <div class="loading-box">
+            <div class="loading-head">
+              <span class="spinner" aria-hidden="true"></span>
+              <h2 class="state-title" id="loading-title">Собираем протокол…</h2>
+            </div>
+            <p class="state-text">Обычно это занимает несколько секунд. Расшифровка остаётся в черновике.</p>
+            <button type="button" class="btn btn-secondary" data-action="stop">${ICON_STOP}Остановить</button>
+          </div>
+        </div>`;
+      }
+
+      function rightError() {
+        const reason = ERRORS[errorKind] || ERRORS.timeout;
+        return `<div class="state-error">
+          <div class="result-top"><p class="eyebrow">02 · Протокол</p></div>
+          <div class="error-body" role="alert">
+            <div class="error-icon" aria-hidden="true">${ICON_ALERT}</div>
+            <h2 class="state-title" id="error-title" tabindex="-1">Не удалось собрать протокол</h2>
+            <p class="error-cause">${esc(reason.title)}</p>
+            <p class="state-text">${esc(reason.body)}</p>
+            <p class="error-saved">${ICON_CHECK}<span>Расшифровка сохранена в черновике — ничего не потерялось.</span></p>
+          </div>
+          <div class="error-actions">
+            <button type="button" class="btn btn-primary" data-action="retry">${ICON_RETRY}Повторить</button>
+            <button type="button" class="btn btn-secondary" data-action="check-text">Проверить текст</button>
+          </div>
+        </div>`;
+      }
+
+      function resultToolbar(stale, hasTasks) {
+        const disabled = stale ? ' disabled' : '';
+        return `<div class="protocol-toolbar" role="group" aria-label="Копирование и экспорт">
+          <button type="button" class="btn btn-ghost" data-copy="summary"${disabled}><span>Копировать резюме</span></button>
+          ${hasTasks ? `<button type="button" class="btn btn-ghost" data-copy="tasks"${disabled}><span>Копировать задачи</span></button>` : ''}
+          <button type="button" class="btn btn-primary" data-copy="all"${disabled}><span>Копировать всё</span></button>
+          <button type="button" class="btn btn-secondary" data-download aria-label="Скачать .md — протокол в формате Markdown"${disabled}>${ICON_DOWNLOAD}<span>Скачать .md</span></button>
+        </div>`;
+      }
+
+      function taskHTML(task, index) {
+        const number = index + 1;
+        const panelId = `quote-panel-${number}`;
+        const assignee = task.assignee ? esc(task.assignee) : 'не указан';
+        const deadline = task.deadline ? esc(task.deadline) : 'не указан';
+        return `<li class="task-row">
+          <span class="task-num" aria-hidden="true">${String(number).padStart(2, '0')}</span>
+          <div class="task-body">
+            <h4 class="task-title">${esc(task.title)}</h4>
+            <div class="task-meta-row">
+              <dl class="task-meta">
+                <div class="meta-item"><dt>Ответственный</dt><dd${task.assignee ? '' : ' class="is-empty"'}>${assignee}</dd></div>
+                <div class="meta-item"><dt>Срок</dt><dd${task.deadline ? '' : ' class="is-empty"'}>${deadline}</dd></div>
+              </dl>
+              <button type="button" class="quote-toggle" data-quote-toggle aria-expanded="false" aria-controls="${panelId}">
+                ${ICON_QUOTE}<span>Цитата-источник<span class="sr-only"> к задаче ${number}</span></span>${ICON_CHEV}
+              </button>
+            </div>
+            <figure class="quote-panel" id="${panelId}" hidden>
+              <figcaption class="quote-label">Из расшифровки</figcaption>
+              <blockquote class="quote-text">«${esc(task.quote)}»</blockquote>
+            </figure>
+          </div>
+        </li>`;
+      }
+
+      function rightResult(result, stale) {
+        const data = result.data;
+        const hasTasks = data.tasks.length > 0;
+        const status = stale
+          ? '<span class="status status-warning"><span class="status-dot" aria-hidden="true"></span>Устарел</span>'
+          : '<span class="status status-success"><span class="status-dot" aria-hidden="true"></span>Готово</span>';
+        const banner = stale
+          ? `<div class="stale-banner">
+              <div>
+                <p class="stale-title">Протокол устарел</p>
+                <p class="stale-text">Текст расшифровки изменился после сборки. Ниже показан результат для предыдущей версии — копирование и экспорт недоступны.</p>
+              </div>
+              <button type="button" class="btn btn-primary" data-action="rerun"${isTextValid() ? '' : ' disabled'}>${ICON_RETRY}Собрать заново</button>
+            </div>`
+          : '';
+        const tasksBlock = hasTasks
+          ? `<ol class="task-list">${data.tasks.map(taskHTML).join('')}</ol>`
+          : `<div class="notice">
+              <p class="notice-title">Согласованных поручений не обнаружено</p>
+              <p class="notice-text">В расшифровке нет задач с явной формулировкой и договорённостью. Резюме готово; если поручения звучали, сверьтесь с исходным текстом — AI мог их не распознать.</p>
+            </div>`;
+        return `<header class="result-head">
+            <div class="result-top">
+              <p class="eyebrow">02 · Протокол</p>
+              ${status}
+            </div>
+            <h2 class="state-title" id="protocol-title" tabindex="-1">Протокол встречи</h2>
+            <p class="result-meta">${metaLine(result)}</p>
+          </header>
+          ${banner}
+          ${resultToolbar(stale, hasTasks)}
+          <div class="protocol-body">
+            <section aria-labelledby="summary-title">
+              <h3 class="sec-title" id="summary-title">Резюме</h3>
+              <p class="summary-text">${esc(data.summary)}</p>
+            </section>
+            <section aria-labelledby="tasks-title">
+              <h3 class="sec-title" id="tasks-title">Задачи <span class="sec-count">${data.tasks.length}</span></h3>
+              ${tasksBlock}
+            </section>
+            <p class="protocol-note">${ICON_INFO}<span>AI может ошибаться: проверяйте формулировки по цитатам из расшифровки.</span></p>
+          </div>`;
+      }
+
+      function renderRight() {
+        let html;
+        let busy = false;
+        if (phase === 'loading') {
+          html = rightLoading();
+          busy = true;
+        } else if (phase === 'error') {
+          html = rightError();
+        } else if ((phase === 'success' || phase === 'noTasks' || phase === 'stale') && lastResult) {
+          html = rightResult(lastResult, phase === 'stale');
+        } else {
+          html = rightIdle();
+        }
+        protocolContent.innerHTML = html;
+        if (busy) protocolPanel.setAttribute('aria-busy', 'true');
+        else protocolPanel.removeAttribute('aria-busy');
+      }
+
+      function updateDemoBar() {
+        const activeKey = phase === 'ready' ? null : phase;
+        demoChips.forEach((chip) => {
+          chip.setAttribute('aria-pressed', chip.dataset.demo === activeKey ? 'true' : 'false');
+        });
+        errorSelect.disabled = phase !== 'error';
+      }
+
+      /* ── Перерисовка и переходы ────────────────────────────────────── */
+      function renderAll() {
+        renderLeft();
+        renderRight();
+        updateDemoBar();
+      }
+
+      function scrollToProtocol() {
+        if (!window.matchMedia('(max-width: 1023px)').matches) return;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        protocolPanel.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      }
+
+      function startAnalysis({ scroll = true } = {}) {
+        if (phase === 'loading' || !isTextValid()) return;
+        window.clearTimeout(loadingTimer);
+        loadingTimer = null;
+        undoSnapshot = null;
+        phase = 'loading';
+        autoScrollAfterLoad = scroll;
+        renderAll();
+        announce('Идёт сборка протокола.');
+        window.requestAnimationFrame(() => {
+          const stopBtn = protocolContent.querySelector('[data-action="stop"]');
+          if (stopBtn) stopBtn.focus({ preventScroll: true });
+          if (scroll) scrollToProtocol();
+        });
+        loadingTimer = window.setTimeout(finishLoading, LOADING_MS);
+      }
+
+      function finishLoading() {
+        loadingTimer = null;
+        if (phase !== 'loading') return;
+        const transcript = ta.value;
+        lastResult = makeResult('success', transcript);
+        phase = 'success';
+        const taskCount = lastResult.data.tasks.length;
+        const shouldScroll = autoScrollAfterLoad;
+        autoScrollAfterLoad = false;
+        renderAll();
+        announce(taskCount > 0 ? `Протокол готов. Задач: ${taskCount}.` : 'Протокол готов. Задач нет.');
+        window.requestAnimationFrame(() => {
+          const title = document.getElementById('protocol-title');
+          if (title) title.focus({ preventScroll: true });
+          if (shouldScroll) scrollToProtocol();
+        });
+      }
+
+      function stopLoading() {
+        window.clearTimeout(loadingTimer);
+        loadingTimer = null;
+        autoScrollAfterLoad = false;
+        let next;
+        if (lastResult) {
+          next = ta.value === lastResult.transcript ? lastResult.kind : 'stale';
+        } else {
+          next = ta.value.length === 0 ? 'empty' : ta.value.length < MIN_LEN ? 'draft' : 'ready';
+        }
+        phase = next;
+        renderAll();
+        if (next === 'stale') announce('Сборка остановлена. Показан прежний результат — он устарел.');
+        else announce('Сборка остановлена.');
+        window.requestAnimationFrame(() => {
+          if (lastResult) {
+            const title = document.getElementById('protocol-title');
+            if (title) title.focus({ preventScroll: true });
+          } else if (isTextValid()) {
+            analyzeBtn.focus();
+          } else {
+            ta.focus();
+          }
+        });
+      }
+
+      function setDemo(name) {
+        const allowed = ['empty', 'draft', 'loading', 'success', 'noTasks', 'error', 'stale'];
+        if (!allowed.includes(name)) return;
+        window.clearTimeout(loadingTimer);
+        loadingTimer = null;
+        autoScrollAfterLoad = false;
+        hideToast();
+        undoSnapshot = null;
+
+        if (name === 'empty') {
+          ta.value = '';
+          lastResult = null;
+          phase = 'empty';
+        } else if (name === 'draft') {
+          ta.value = DEMO.transcriptShort;
+          lastResult = null;
+          phase = 'draft';
+        } else if (name === 'loading') {
+          ta.value = DEMO.transcriptSuccess;
+          lastResult = null;
+          phase = 'loading';
+        } else if (name === 'success') {
+          ta.value = DEMO.transcriptSuccess;
+          lastResult = makeResult('success', DEMO.transcriptSuccess);
+          phase = 'success';
+        } else if (name === 'noTasks') {
+          ta.value = DEMO.transcriptNoTasks;
+          lastResult = makeResult('noTasks', DEMO.transcriptNoTasks);
+          phase = 'noTasks';
+        } else if (name === 'error') {
+          ta.value = DEMO.transcriptSuccess;
+          lastResult = null;
+          phase = 'error';
+        } else if (name === 'stale') {
+          ta.value = DEMO.transcriptOutdated;
+          lastResult = makeResult('success', DEMO.transcriptSuccess);
+          phase = 'stale';
+        }
+
+        renderAll();
+        if (name === 'error') {
+          window.requestAnimationFrame(() => {
+            const errorTitle = document.getElementById('error-title');
+            if (errorTitle) errorTitle.focus({ preventScroll: true });
+          });
+        } else {
+          announce(`Показано состояние: ${DEMO_LABELS[name]}.`);
+        }
+      }
+
+      function syncPhaseFromInput() {
+        const previous = phase;
+        const len = ta.value.length;
+        let next;
+        if (lastResult) {
+          next = ta.value === lastResult.transcript ? lastResult.kind : 'stale';
+        } else {
+          next = len === 0 ? 'empty' : len < MIN_LEN ? 'draft' : 'ready';
+        }
+        phase = next;
+        renderLeft();
+        updateDemoBar();
+        if (next !== previous) {
+          renderRight();
+          if (next === 'stale') announce('Протокол устарел: текст расшифровки изменился.');
+        } else if (next === 'stale') {
+          const rerunBtn = protocolContent.querySelector('[data-action="rerun"]');
+          if (rerunBtn) rerunBtn.disabled = !isTextValid();
+        }
+      }
+
+      /* ── Тост и отмена очистки ─────────────────────────────────────── */
+      function hideToast() {
+        window.clearTimeout(toastTimer);
+        toastTimer = null;
+        toast.hidden = true;
+        toastAction = null;
+        toastActionIsUndo = false;
+      }
+
+      function showToast(message, options = {}) {
+        const { actionLabel = null, onAction = null, duration = 3500, isUndo = false } = options;
+        window.clearTimeout(toastTimer);
+        toastTimer = null;
+        toast.hidden = true;
+        toastMsg.textContent = message;
+        toastAction = onAction || null;
+        toastActionIsUndo = Boolean(isUndo);
+        if (actionLabel && onAction) {
+          toastActionBtn.textContent = actionLabel;
+          toastActionBtn.hidden = false;
+        } else {
+          toastActionBtn.hidden = true;
+        }
+        toast.hidden = false;
+        toastTimer = window.setTimeout(hideToast, duration);
+      }
+
+      function clearTranscript() {
+        if (phase === 'loading' || !ta.value) return;
+        undoSnapshot = ta.value;
+        ta.value = '';
+        hideToast();
+        syncPhaseFromInput();
+        showToast('Поле очищено', { actionLabel: 'Вернуть', onAction: undoClear, duration: 8000, isUndo: true });
+        ta.focus();
+      }
+
+      function undoClear() {
+        if (undoSnapshot === null) return;
+        ta.value = undoSnapshot;
+        undoSnapshot = null;
+        syncPhaseFromInput();
+        showToast('Текст восстановлен');
+        ta.focus();
+      }
+
+      /* ── Копирование и экспорт ─────────────────────────────────────── */
+      function fallbackCopy(text) {
+        const previousFocus = document.activeElement;
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.setAttribute('aria-hidden', 'true');
+        helper.style.position = 'fixed';
+        helper.style.top = '0';
+        helper.style.left = '0';
+        helper.style.width = '1px';
+        helper.style.height = '1px';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        helper.setSelectionRange(0, text.length);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+        helper.remove();
+        if (previousFocus && typeof previousFocus.focus === 'function') {
+          previousFocus.focus({ preventScroll: true });
+        }
+        if (!ok) throw new Error('copy failed');
+      }
+
+      async function copyText(text, successMessage) {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (err) {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          try {
+            fallbackCopy(text);
+            copied = true;
+          } catch (err) {
+            copied = false;
+          }
+        }
+        showToast(copied ? successMessage : 'Не удалось скопировать. Попробуйте ещё раз.');
+      }
+
+      function downloadMarkdown(data) {
+        try {
+          const blob = new Blob([buildFullMarkdown(data)], { type: 'text/markdown;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'meeting-protocol.md';
+          link.rel = 'noopener';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast('Файл meeting-protocol.md скачан');
+        } catch (err) {
+          showToast('Не удалось скачать файл. Попробуйте ещё раз.');
+        }
+      }
+
+      /* ── События протокола (делегирование) ─────────────────────────── */
+      protocolContent.addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (!button || !protocolContent.contains(button) || button.disabled) return;
+
+        if (button.hasAttribute('data-quote-toggle')) {
+          const panel = document.getElementById(button.getAttribute('aria-controls'));
+          const expanded = button.getAttribute('aria-expanded') === 'true';
+          button.setAttribute('aria-expanded', String(!expanded));
+          if (panel) panel.hidden = expanded;
+          return;
+        }
+
+        const action = button.dataset.action;
+        if (action === 'stop') { stopLoading(); return; }
+        if (action === 'retry') { startAnalysis({ scroll: false }); return; }
+        if (action === 'check-text') { ta.focus(); return; }
+        if (action === 'rerun') { startAnalysis({ scroll: true }); return; }
+
+        if (phase === 'stale' || !lastResult) return;
+        const data = lastResult.data;
+
+        const copyKind = button.dataset.copy;
+        if (copyKind === 'summary') {
+          copyText(data.summary, 'Резюме скопировано');
+          return;
+        }
+        if (copyKind === 'tasks') {
+          if (data.tasks.length) copyText(buildTasksMarkdown(data), 'Задачи скопированы');
+          return;
+        }
+        if (copyKind === 'all') {
+          copyText(buildFullMarkdown(data), 'Протокол скопирован');
+          return;
+        }
+        if (button.hasAttribute('data-download')) {
+          downloadMarkdown(data);
+        }
+      });
+
+      /* ── События черновика и демо-панели ───────────────────────────── */
+      ta.addEventListener('input', () => {
+        if (toastActionIsUndo) {
+          hideToast();
+          undoSnapshot = null;
+        }
+        syncPhaseFromInput();
+      });
+
+      ta.addEventListener('keydown', (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+          if (phase === 'loading' || !isTextValid()) return;
+          event.preventDefault();
+          startAnalysis({ scroll: true });
+        }
+      });
+
+      exampleBtn.addEventListener('click', () => {
+        if (phase === 'loading') return;
+        undoSnapshot = null;
+        ta.value = DEMO.transcriptSuccess;
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        showToast('Пример вставлен в черновик');
+        ta.focus();
+      });
+
+      clearBtn.addEventListener('click', clearTranscript);
+      analyzeBtn.addEventListener('click', () => startAnalysis({ scroll: true }));
+
+      demoChips.forEach((chip) => {
+        chip.addEventListener('click', () => setDemo(chip.dataset.demo));
+      });
+
+      errorSelect.addEventListener('change', () => {
+        errorKind = errorSelect.value;
+        if (phase === 'error') renderRight();
+      });
+
+      /* ── Тост: действие и пауза при наведении/фокусе ───────────────── */
+      toastActionBtn.addEventListener('click', () => {
+        const action = toastAction;
+        hideToast();
+        if (action) action();
+      });
+
+      function resumeToastTimer() {
+        if (toastAction && !toast.hidden && !toast.matches(':hover') && !toast.matches(':focus-within')) {
+          window.clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(hideToast, 4000);
+        }
+      }
+      toast.addEventListener('mouseenter', () => {
+        if (toastAction) { window.clearTimeout(toastTimer); toastTimer = null; }
+      });
+      toast.addEventListener('focusin', () => {
+        if (toastAction) { window.clearTimeout(toastTimer); toastTimer = null; }
+      });
+      toast.addEventListener('mouseleave', resumeToastTimer);
+      toast.addEventListener('focusout', () => { window.setTimeout(resumeToastTimer, 0); });
+
+      /* ── Инициализация ─────────────────────────────────────────────── */
+      errorKind = errorSelect.value || 'timeout';
+      if (/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)) {
+        modKey.textContent = '⌘';
+      }
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "timestamp": "2026-12-27T20:34:52.519Z",
+    "mode": "LIVE_LLM",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "endpoint": "POST /api/analyze",
+    "dataset": "tests/evaluations/independent/smoke-suite.json (golden smoke subset)",
+    "requested": 5,
+    "completed": 1,
+    "stoppedEarly": true
+  },
+  "results": [
+    {
+      "id": "A-001",
+      "category": "A",
+      "difficulty": "Low",
+      "transcript": "Договорились выпустить первую версию в пятницу. Аня подготовит макет, Борис проверит форму.",
+      "expected": {
+        "summary": "Команда договорилась выпустить первую версию в пятницу.",
+        "tasks": [
+          {
+            "assignee": "Аня",
+            "task": "подготовить макет",
+            "deadline": null,
+            "evidence": "Аня подготовит макет"
+          },
+          {
+            "assignee": "Борис",
+            "task": "проверить форму",
+            "deadline": null,
+            "evidence": "Борис проверит форму"
+          }
+        ]
+      },
+      "httpStatus": 429,
+      "ms": 1444,
+      "body": {
+        "error": {
+          "code": "RATE_LIMITED",
+          "message": "Слишком много запросов. Подождите немного и повторите."
+        },
+        "requestId": "eddb0ef6-e277-494d-a677-2b54accb16ab"
+      }
+    }
+  ]
+}

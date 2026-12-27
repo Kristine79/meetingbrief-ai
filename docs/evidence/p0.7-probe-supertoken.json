@@ -1,0 +1,14 @@
+{
+  "id": "A-001",
+  "probe": "supertoken",
+  "httpStatus": 503,
+  "ms": 2721,
+  "requestId": "eb2c08f7-eb09-4417-b423-6d192c937167",
+  "body": {
+    "error": {
+      "code": "PROVIDER_UNAVAILABLE",
+      "message": "AI-сервис временно недоступен. Попробуйте повторить запрос чуть позже."
+    },
+    "requestId": "eb2c08f7-eb09-4417-b423-6d192c937167"
+  }
+}

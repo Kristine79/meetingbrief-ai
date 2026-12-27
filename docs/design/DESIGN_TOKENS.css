@@ -1,0 +1,182 @@
+/*
+ * MeetingBrief — дизайн-токены
+ * Визуальное направление: Editorial Minimalism / Contemporary B2B SaaS.
+ * Файл — источник истины для значений. Прототип содержит те же токены во встроенном <style>.
+ *
+ * Справочник брейкпоинтов (не используются в media-запросах как var):
+ *   sm 480px · md 768px · lg 1024px · xl 1280px · 2xl 1440px
+ * Переход рабочей области в одну колонку: max-width 1023px.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ── Цвет ─────────────────────────────────────────────────────────── */
+  --color-bg: #f3efe5; /* тёплая бумага — фон страницы */
+  --color-surface: #fcfaf5; /* поверхность разворота */
+  --color-surface-2: #f7f4ec; /* поле ввода, спокойные плашки */
+
+  --color-primary: #1c4a38; /* глубокий зелёный — бренд и действие */
+  --color-primary-hover: #163d2e;
+  --color-primary-active: #0f2c21;
+  --color-primary-soft: #e8f0ea;
+  --color-primary-border: #c5d8cc;
+  --color-on-primary: #fcfaf5;
+
+  --color-text: #1e2521; /* графит */
+  --color-text-2: #48524c;
+  --color-text-muted: #5e675f;
+
+  --color-border: #ddd6c6; /* тонкие декоративные разделители */
+  --color-border-strong: #8f8775; /* границы интерактивных контролов, ≥ 3:1 */
+
+  --color-success: #245b42;
+  --color-success-soft: #e7f0e9;
+  --color-success-border: #b9d2c3;
+
+  --color-warning: #7d5617;
+  --color-warning-soft: #f9f2e3;
+  --color-warning-border: #e7d6b2;
+
+  --color-error: #9b3d2b;
+  --color-error-soft: #f8ece7;
+  --color-error-border: #e7c9bf;
+
+  --color-focus: #1c4a38;
+  --color-selection: #cfe0d5;
+
+  /* ── Типографика ──────────────────────────────────────────────────── */
+  --font-display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+  --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", ui-monospace, monospace;
+
+  /* 28px → 42px; на 768px ≈ 35px, на 1024px ≈ 39px */
+  --text-display: clamp(1.75rem, 1.3rem + 1.8vw, 2.625rem);
+  --text-heading: 1.625rem; /* 26px — заголовок панели */
+  --text-section: 1.25rem; /* 20px — серифный подзаголовок */
+  --text-summary: 1.25rem; /* 20px — резюме */
+  --text-task: 1rem; /* 16px — формулировка задачи */
+  --text-body: 0.9375rem; /* 15px */
+  --text-small: 0.8125rem; /* 13px */
+  --text-caption: 0.6875rem; /* 11px — eyebrows, служебные подписи */
+
+  --leading-display: 1.12;
+  --leading-heading: 1.2;
+  --leading-body: 1.6;
+  --leading-small: 1.55;
+
+  --tracking-display: -0.018em;
+  --tracking-heading: -0.01em;
+  --tracking-caption: 0.14em;
+
+  /* ── Отступы ──────────────────────────────────────────────────────── */
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 20px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 40px;
+  --space-4xl: 48px;
+  --space-5xl: 64px;
+
+  /* ── Скругления ───────────────────────────────────────────────────── */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 999px;
+
+  /* ── Тени ─────────────────────────────────────────────────────────── */
+  --shadow-xs: 0 1px 0 rgba(30, 37, 33, 0.04);
+  --shadow-sm: 0 1px 2px rgba(30, 37, 33, 0.05), 0 8px 20px -12px rgba(30, 37, 33, 0.14);
+  --shadow-md: 0 1px 0 rgba(30, 37, 33, 0.03), 0 24px 48px -32px rgba(30, 37, 33, 0.28);
+
+  /* ── Сетка и раскладка ────────────────────────────────────────────── */
+  --container-max: 1320px; /* включая боковые отступы */
+  --gutter: 40px;
+  --workspace-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  --pane-pad-x: 36px;
+  --pane-pad-y: 32px;
+  --textarea-min-h: 272px;
+  --measure: 62ch;
+
+  /* ── Контролы и иконки ────────────────────────────────────────────── */
+  --control-sm: 36px;
+  --control-md: 44px;
+  --control-lg: 48px;
+  --icon-sm: 14px;
+  --icon-md: 16px;
+  --icon-lg: 20px;
+  --icon-xl: 24px;
+  --icon-brand: 40px;
+
+  /* ── Фокус ────────────────────────────────────────────────────────── */
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --focus-offset-primary: 3px;
+
+  /* ── Движение ─────────────────────────────────────────────────────── */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 260ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 1024–1279px: две колонки, меньше внутренние отступы */
+@media (max-width: 1279px) {
+  :root {
+    --gutter: 32px;
+    --pane-pad-x: 28px;
+    --pane-pad-y: 28px;
+    --textarea-min-h: 244px;
+  }
+}
+
+/* 768–1023px: одна колонка */
+@media (max-width: 1023px) {
+  :root {
+    --gutter: 24px;
+    --textarea-min-h: 232px;
+  }
+}
+
+/* 601–767px */
+@media (max-width: 767px) {
+  :root {
+    --gutter: 20px;
+    --pane-pad-x: 24px;
+    --pane-pad-y: 24px;
+    --textarea-min-h: 224px;
+  }
+}
+
+/* 360–600px */
+@media (max-width: 600px) {
+  :root {
+    --gutter: 16px;
+    --pane-pad-x: 18px;
+    --pane-pad-y: 22px;
+    --textarea-min-h: 220px;
+    --text-heading: 1.5rem;
+  }
+}
+
+/* 320–359px */
+@media (max-width: 359px) {
+  :root {
+    --pane-pad-x: 16px;
+    --pane-pad-y: 20px;
+    --textarea-min-h: 204px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-base: 0.01ms;
+    --duration-slow: 0.01ms;
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "06-explicit-deadline",
+  "transcript": "Сергей отправит отчёт до 20 мая.",
+  "expected": {
+    "tasks": [
+      {
+        "titleContains": "отч",
+        "assignee": "Сергей",
+        "deadlineContains": "20 мая"
+      }
+    ]
+  },
+  "forbidden": ["переформатирование даты в ISO без основания"],
+  "notes": "Явный срок задачи."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "08-multiple-assignees",
+  "transcript": "Аня и Олег вместе подготовят презентацию к среде.",
+  "expected": {
+    "tasks": [
+      {
+        "titleContains": "презентац",
+        "assigneeContains": "Аня",
+        "deadlineContains": "сред"
+      }
+    ]
+  },
+  "forbidden": ["потеря одного из ответственных"],
+  "notes": "Допустимо несколько ответственных в одной задаче."
+}

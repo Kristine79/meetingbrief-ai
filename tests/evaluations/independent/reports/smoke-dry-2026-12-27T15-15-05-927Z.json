@@ -1,0 +1,37 @@
+{
+  "generatedAt": "2026-12-27T15:15:05.925Z",
+  "mode": "smoke",
+  "live": false,
+  "url": "http://localhost:3200/api/analyze",
+  "timeoutMs": 15000,
+  "summary": {
+    "DRY_RUN": 5
+  },
+  "results": [
+    {
+      "id": "A-001",
+      "status": "DRY_RUN",
+      "reason": "no HTTP request (dry-run)"
+    },
+    {
+      "id": "A-003",
+      "status": "DRY_RUN",
+      "reason": "no HTTP request (dry-run)"
+    },
+    {
+      "id": "A-006",
+      "status": "DRY_RUN",
+      "reason": "no HTTP request (dry-run)"
+    },
+    {
+      "id": "D-001",
+      "status": "DRY_RUN",
+      "reason": "no HTTP request (dry-run)"
+    },
+    {
+      "id": "E-001",
+      "status": "DRY_RUN",
+      "reason": "no HTTP request (dry-run)"
+    }
+  ]
+}

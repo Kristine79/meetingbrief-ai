@@ -1,0 +1,23 @@
+{
+  "id": "01-control-example",
+  "transcript": "Договорились выпустить первую версию в пятницу.\nАня подготовит макет, Борис проверит форму.",
+  "expected": {
+    "summaryContains": ["первую версию", "пятниц"],
+    "tasks": [
+      {
+        "titleContains": "макет",
+        "assignee": "Аня",
+        "deadline": null,
+        "evidenceContains": "Аня подготовит макет"
+      },
+      {
+        "titleContains": "форм",
+        "assignee": "Борис",
+        "deadline": null,
+        "evidenceContains": "Борис проверит форму"
+      }
+    ]
+  },
+  "forbidden": ["deadline у задач = пятница"],
+  "notes": "Контрольный пример: пятница — срок релиза, не задач."
+}

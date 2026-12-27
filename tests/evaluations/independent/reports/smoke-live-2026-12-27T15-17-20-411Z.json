@@ -1,0 +1,52 @@
+{
+  "generatedAt": "2026-12-27T15:17:20.408Z",
+  "mode": "smoke",
+  "live": true,
+  "url": "http://localhost:3200/api/analyze",
+  "timeoutMs": 15000,
+  "summary": {
+    "PASS": 5
+  },
+  "results": [
+    {
+      "id": "A-001",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 511,
+      "checks": [],
+      "requestId": "304d1a84-efee-4ae5-9598-bcdac53161b6"
+    },
+    {
+      "id": "A-003",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 48,
+      "checks": [],
+      "requestId": "bc1589cf-7030-4f59-b157-7190b3058ae1"
+    },
+    {
+      "id": "A-006",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 39,
+      "checks": [],
+      "requestId": "eaf6ae44-e4a2-4bd8-852e-c42ddfc5d21a"
+    },
+    {
+      "id": "D-001",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 30,
+      "checks": [],
+      "requestId": "dfc91f72-4dd9-4182-8c42-11213c59b22c"
+    },
+    {
+      "id": "E-001",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 30,
+      "checks": [],
+      "requestId": "4de50c18-974f-4617-9109-817b3ae8086c"
+    }
+  ]
+}

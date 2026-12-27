@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "timestamp": "2026-12-27T21:52:09.261Z",
+    "mode": "LIVE_LLM",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "endpoint": "POST /api/analyze",
+    "budgetGuardNamespace": "mb_p06live2 (isolated, temporary)",
+    "mock": false,
+    "fallback": false,
+    "requested": 2,
+    "completed": 2
+  },
+  "results": [
+    {
+      "id": "A-001",
+      "category": "A",
+      "transcript": "Договорились выпустить первую версию в пятницу. Аня подготовит макет, Борис проверит форму.",
+      "expected": {
+        "summary": "Команда договорилась выпустить первую версию в пятницу.",
+        "tasks": [
+          {
+            "assignee": "Аня",
+            "task": "подготовить макет",
+            "deadline": null,
+            "evidence": "Аня подготовит макет"
+          },
+          {
+            "assignee": "Борис",
+            "task": "проверить форму",
+            "deadline": null,
+            "evidence": "Борис проверит форму"
+          }
+        ]
+      },
+      "httpStatus": 503,
+      "ms": 1854,
+      "requestId": "f8b1d25a-66df-4434-b84b-f49faf8cea4f",
+      "body": {
+        "error": {
+          "code": "PROVIDER_UNAVAILABLE",
+          "message": "AI-сервис временно недоступен. Попробуйте повторить запрос чуть позже."
+        },
+        "requestId": "f8b1d25a-66df-4434-b84b-f49faf8cea4f"
+      }
+    },
+    {
+      "id": "A-006",
+      "category": "A",
+      "transcript": "Дедлайн проекта - 30 число. Сергей, нарисуй баннер к среде.",
+      "expected": {
+        "summary": "Проект должен быть завершен к 30-му числу.",
+        "tasks": [
+          {
+            "assignee": "Сергей",
+            "task": "нарисовать баннер",
+            "deadline": "среда",
+            "evidence": "Сергей, нарисуй баннер к среде"
+          }
+        ]
+      },
+      "httpStatus": 503,
+      "ms": 286,
+      "requestId": "38c5ff10-e4b5-482d-bfe7-8f57c033bb0a",
+      "body": {
+        "error": {
+          "code": "PROVIDER_UNAVAILABLE",
+          "message": "AI-сервис временно недоступен. Попробуйте повторить запрос чуть позже."
+        },
+        "requestId": "38c5ff10-e4b5-482d-bfe7-8f57c033bb0a"
+      }
+    }
+  ]
+}

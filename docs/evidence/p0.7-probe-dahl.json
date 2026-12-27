@@ -1,0 +1,26 @@
+{
+  "id": "A-001",
+  "probe": "dahl",
+  "httpStatus": 200,
+  "ms": 14454,
+  "requestId": "78fde8fc-10d3-45f8-bfbd-1f5257c864c9",
+  "body": {
+    "summary": "Команда договорилась выпустить первую версию в пятницу.",
+    "tasks": [
+      {
+        "id": "758ae46e-c7ba-4c30-804d-8e246bb6c4e8",
+        "title": "Подготовить макет",
+        "assignee": "Аня",
+        "deadline": null,
+        "evidence": "Аня подготовит макет"
+      },
+      {
+        "id": "368d2882-b282-462a-8615-9e868c16f16e",
+        "title": "Проверить форму",
+        "assignee": "Борис",
+        "deadline": null,
+        "evidence": "Борис проверит форму"
+      }
+    ]
+  }
+}

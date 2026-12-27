@@ -1,0 +1,20 @@
+{
+  "id": "07-project-deadline-not-task-deadline",
+  "transcript": "Релиз проекта запланирован на понедельник. Катя обновит лендинг. Миша проверит аналитику.",
+  "expected": {
+    "tasks": [
+      {
+        "titleContains": "лендинг",
+        "assignee": "Катя",
+        "deadline": null
+      },
+      {
+        "titleContains": "аналит",
+        "assignee": "Миша",
+        "deadline": null
+      }
+    ]
+  },
+  "forbidden": ["понедельник как дедлайн задач"],
+  "notes": "Общий срок релиза нельзя переносить на задачи."
+}

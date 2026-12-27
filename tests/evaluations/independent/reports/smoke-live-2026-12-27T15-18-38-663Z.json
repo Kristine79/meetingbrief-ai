@@ -1,0 +1,56 @@
+{
+  "generatedAt": "2026-12-27T15:18:38.661Z",
+  "mode": "smoke",
+  "live": true,
+  "url": "http://localhost:3200/api/analyze",
+  "timeoutMs": 15000,
+  "summary": {
+    "PASS": 4,
+    "FAIL": 1
+  },
+  "results": [
+    {
+      "id": "A-001",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 226,
+      "checks": [],
+      "requestId": "621aa3f8-abe2-4525-97be-75a6ce0ffbe9"
+    },
+    {
+      "id": "A-003",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 35,
+      "checks": [],
+      "requestId": "5d03985f-90e1-4337-8d00-a32e2f5959fa"
+    },
+    {
+      "id": "A-006",
+      "status": "FAIL",
+      "httpStatus": 200,
+      "durationMs": 55,
+      "checks": [
+        "expected tasks.length=1, got 0",
+        "missing task[0]"
+      ],
+      "requestId": "41fa8c76-ad5d-419a-b1c9-2ab9b8fefee1"
+    },
+    {
+      "id": "D-001",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 38,
+      "checks": [],
+      "requestId": "12ee364a-ae55-4ecd-bffc-0a4c12e7cdae"
+    },
+    {
+      "id": "E-001",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 33,
+      "checks": [],
+      "requestId": "35e783f3-8e77-4f99-86c8-8b86c93a208d"
+    }
+  ]
+}

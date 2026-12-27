@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MeetingBrief Scenario",
+  "type": "object",
+  "required": ["id", "category", "difficulty", "transcript", "expected"],
+  "properties": {
+    "id": { "type": "string" },
+    "category": { "type": "string", "enum": ["A", "B", "C", "D", "E", "F"] },
+    "difficulty": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+    "transcript": { "type": "string" },
+    "expected": {
+      "type": "object",
+      "properties": {
+        "summary": { "type": "string" },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "assignee": { "type": ["string", "null"] },
+              "task": { "type": "string" },
+              "deadline": { "type": ["string", "null"] },
+              "evidence": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

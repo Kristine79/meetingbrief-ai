@@ -1,0 +1,15 @@
+{
+  "id": "05-task-without-deadline",
+  "transcript": "Оля отправит письмо клиенту.",
+  "expected": {
+    "tasks": [
+      {
+        "titleContains": "письм",
+        "assignee": "Оля",
+        "deadline": null
+      }
+    ]
+  },
+  "forbidden": ["выдуманный срок"],
+  "notes": "Ответственный есть, срока нет."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "04-task-without-assignee",
+  "transcript": "Нужно обновить документацию до запуска.",
+  "expected": {
+    "tasks": [
+      {
+        "titleContains": "документац",
+        "assignee": null,
+        "deadlineContains": "до запуска"
+      }
+    ]
+  },
+  "forbidden": ["выдуманный ответственный"],
+  "notes": "Задача есть, ответственного нет."
+}

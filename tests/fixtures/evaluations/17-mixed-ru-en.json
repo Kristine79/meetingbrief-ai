@@ -1,0 +1,20 @@
+{
+  "id": "17-mixed-ru-en",
+  "transcript": "Team agreed: Dima will prepare release notes by Friday. Катя проверит перевод завтра.",
+  "expected": {
+    "tasks": [
+      {
+        "titleContains": "release notes",
+        "assignee": "Dima",
+        "deadlineContains": "Friday"
+      },
+      {
+        "titleContains": "перевод",
+        "assignee": "Катя",
+        "deadlineContains": "завтра"
+      }
+    ]
+  },
+  "forbidden": ["потеря одной из задач"],
+  "notes": "Смешанный русский/английский."
+}

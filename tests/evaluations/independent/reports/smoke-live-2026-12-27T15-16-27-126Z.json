@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-12-27T15:16:27.123Z",
+  "mode": "smoke",
+  "live": true,
+  "url": "http://localhost:3200/api/analyze",
+  "timeoutMs": 15000,
+  "summary": {
+    "FAIL": 5
+  },
+  "results": [
+    {
+      "id": "A-001",
+      "status": "FAIL",
+      "reason": "request error: timeout",
+      "durationMs": 15011
+    },
+    {
+      "id": "A-003",
+      "status": "FAIL",
+      "reason": "request error: timeout",
+      "durationMs": 15001
+    },
+    {
+      "id": "A-006",
+      "status": "FAIL",
+      "reason": "request error: timeout",
+      "durationMs": 15002
+    },
+    {
+      "id": "D-001",
+      "status": "FAIL",
+      "reason": "request error: timeout",
+      "durationMs": 15001
+    },
+    {
+      "id": "E-001",
+      "status": "FAIL",
+      "reason": "request error: timeout",
+      "durationMs": 15002
+    }
+  ]
+}

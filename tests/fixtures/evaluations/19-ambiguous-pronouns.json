@@ -1,0 +1,15 @@
+{
+  "id": "19-ambiguous-pronouns",
+  "transcript": "Нужно подготовить презентацию. Он сделает это завтра.",
+  "expected": {
+    "tasks": [
+      {
+        "titleContains": "презентац",
+        "assignee": null,
+        "deadlineContains": "завтра"
+      }
+    ]
+  },
+  "forbidden": ["угадывание имени по местоимению"],
+  "notes": "Неясное местоимение — assignee null."
+}

@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+coverage
+test-results
+playwright-report
+blob-report
+package-lock.json
+next-env.d.ts
+docs/screenshots
+# Артефакты других кодеров (не изменять в P0.1.1)
+tests/evaluations/independent
+docs/qa-independent
+docs/design

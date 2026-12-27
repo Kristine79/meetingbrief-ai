@@ -1,0 +1,15 @@
+{
+  "id": "15-informal-speech",
+  "transcript": "Короче, давай так: Маш, ты глянь контракт сегодня, ок? — Ок, гляну сегодня.",
+  "expected": {
+    "tasks": [
+      {
+        "titleContains": "контракт",
+        "assigneeContains": "Маш",
+        "deadlineContains": "сегодня"
+      }
+    ]
+  },
+  "forbidden": ["потеря задачи из-за разговорного стиля"],
+  "notes": "Неформальная речь."
+}
