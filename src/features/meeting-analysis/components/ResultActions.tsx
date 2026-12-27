@@ -7,6 +7,7 @@ import { Check, Copy } from "lucide-react";
 import type { MeetingAnalysis } from "@/lib/shared/schemas";
 
 import { downloadTextFile } from "../lib/download";
+import { copyTextToClipboard } from "../lib/clipboard";
 import {
   buildMarkdownFilename,
   formatMeetingAnalysisAsMarkdown,
@@ -32,15 +33,13 @@ export function ResultActions({ result, canUseResult, isStale }: ResultActionsPr
   const handleCopy = async (text: string, label: string) => {
     if (!canUseResult) return;
 
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedItem(label);
+    const succeeded = await copyTextToClipboard(text);
+    if (!succeeded) return;
 
-      // Снимаем выделение через 2 секунды
-      setTimeout(() => setCopiedItem(null), 2000);
-    } catch (err) {
-      console.error("Failed to copy text: ", err);
-    }
+    setCopiedItem(label);
+
+    // Снимаем выделение через 2 секунды
+    setTimeout(() => setCopiedItem(null), 2000);
   };
 
   return (

@@ -20,6 +20,7 @@ interface TranscriptPanelProps {
   onClear: () => void;
   onUndoClear: () => void;
   onSubmit: () => void;
+  isDemo?: boolean;
 }
 
 export function TranscriptPanel({
@@ -33,6 +34,7 @@ export function TranscriptPanel({
   onClear,
   onUndoClear,
   onSubmit,
+  isDemo = false,
 }: TranscriptPanelProps) {
   const isLoading = status === "loading";
   const isOverLimit = transcript.length > maxLength;
@@ -139,8 +141,9 @@ export function TranscriptPanel({
         <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-primary-soft bg-primary-soft px-3.5 py-3 text-body">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <p>
-            Текст передаётся AI-провайдеру для анализа. Не вставляйте конфиденциальную информацию
-            без соответствующего разрешения.
+            {isDemo
+              ? "Демо-режим работает без внешних AI-запросов. Результаты формируются локально для проверки интерфейса."
+              : "Текст передаётся AI-провайдеру для анализа. Не вставляйте конфиденциальную информацию без соответствующего разрешения."}
           </p>
         </div>
 

@@ -23,6 +23,12 @@ next-env.d.ts
 /docs/LEARNING_JOURNAL.md
 /docs/qa-independent/QA_LEARNING_JOURNAL.md
 
+# local server logs / deployment artifacts
+*.log
+!*.log.example
+/test-results/
+tsconfig.tsbuildinfo
+
 # vercel
 .vercel
 
@@ -30,3 +36,6 @@ next-env.d.ts
 .DS_Store
 Thumbs.db
 *.log
+
+.vercel
+.env*
