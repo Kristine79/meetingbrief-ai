@@ -2,8 +2,21 @@ import { LLMError } from "./errors";
 import type { GenerateOptions, LLMProvider, StructuredGenerationInput } from "./provider";
 
 export function isFallbackEligibleProviderError(error: unknown): boolean {
+  if (!(error instanceof LLMError)) return false;
+  // Never mask configuration errors.
+  if (error.kind === "configuration") return false;
+  // Broaden fallback: Gemini and Groq have different request/response shapes,
+  // so provider-specific 4xx (schema/auth/model) may be recoverable by fallback.
+  const status = error.providerStatus;
+  if (typeof status === "number") {
+    if (status === 413) return false; // input too large for any provider
+    return status >= 400;
+  }
   return (
-    error instanceof LLMError && (error.providerStatus === 429 || error.providerStatus === 503)
+    error.kind === "timeout" ||
+    error.kind === "unavailable" ||
+    error.kind === "rate_limit" ||
+    error.kind === "invalid_response"
   );
 }
 

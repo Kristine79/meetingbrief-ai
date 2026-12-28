@@ -17,11 +17,21 @@ function provider(id: string, impl: LLMProvider["generateStructured"]): LLMProvi
 }
 
 describe("isFallbackEligibleProviderError", () => {
-  it("returns true only for provider 429/503", () => {
+  it("treats provider-side failures as fallback-eligible (broad)", () => {
     expect(isFallbackEligibleProviderError(new LLMError("rate_limit", { providerStatus: 429 }))).toBe(true);
     expect(isFallbackEligibleProviderError(new LLMError("unavailable", { providerStatus: 503 }))).toBe(true);
-    expect(isFallbackEligibleProviderError(new LLMError("unavailable", { providerStatus: 500 }))).toBe(false);
-    expect(isFallbackEligibleProviderError(new LLMError("timeout", { providerStatus: 504 }))).toBe(false);
+    expect(isFallbackEligibleProviderError(new LLMError("unavailable", { providerStatus: 500 }))).toBe(true);
+    expect(isFallbackEligibleProviderError(new LLMError("timeout", { providerStatus: 504 }))).toBe(true);
+    expect(isFallbackEligibleProviderError(new LLMError("unavailable", { providerStatus: 401 }))).toBe(true);
+    expect(isFallbackEligibleProviderError(new LLMError("unavailable", { providerStatus: 404 }))).toBe(true);
+    expect(isFallbackEligibleProviderError(new LLMError("invalid_response", { providerStatus: 400 }))).toBe(true);
+    expect(isFallbackEligibleProviderError(new LLMError("timeout"))).toBe(true);
+    expect(isFallbackEligibleProviderError(new LLMError("unavailable"))).toBe(true);
+  });
+
+  it("does not fallback on configuration or input_too_large", () => {
+    expect(isFallbackEligibleProviderError(new LLMError("configuration"))).toBe(false);
+    expect(isFallbackEligibleProviderError(new LLMError("input_too_large", { providerStatus: 413 }))).toBe(false);
   });
 });
 
@@ -59,18 +69,15 @@ describe("createFallbackLLMProvider", () => {
     expect(fallback.generateStructured).toHaveBeenCalledTimes(1);
   });
 
-  it("does not fallback on non-temporary errors (401/invalid response)", async () => {
+  it("falls back on provider 401 (different provider/key may work)", async () => {
     const primary = provider("supertoken", async () => {
       throw new LLMError("unavailable", { providerStatus: 401 });
     });
     const fallback = provider("dahl", async () => '{"ok":true}');
     const llm = createFallbackLLMProvider({ primary, fallback, totalTimeoutMs: 1000 });
 
-    await expect(llm.generateStructured(INPUT)).rejects.toMatchObject({
-      kind: "unavailable",
-      providerStatus: 401,
-    });
-    expect(fallback.generateStructured).not.toHaveBeenCalled();
+    await expect(llm.generateStructured(INPUT)).resolves.toBe('{"ok":true}');
+    expect(fallback.generateStructured).toHaveBeenCalledTimes(1);
   });
 
   it("does not retry when fallback also fails (no cycles)", async () => {
