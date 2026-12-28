@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 
 import { analyzeMeeting } from "@/lib/server/analysis/analyze-meeting";
+import { AnalysisValidationError } from "@/lib/server/analysis/errors";
 import { getMaxTranscriptLength } from "@/lib/server/config";
-import { getLLMProvider } from "@/lib/server/llm/factory";
+import { getFallbackProviderFromEnv, getLLMProvider } from "@/lib/server/llm/factory";
 import type { LLMProvider } from "@/lib/server/llm/provider";
 import { MAX_REQUEST_BYTES } from "@/lib/shared/constants";
 import { analyzeRequestSchema, type ApiErrorCode } from "@/lib/shared/schemas";
@@ -203,11 +204,33 @@ export async function handleAnalyzeRequest(
     providerId = provider.id;
     model = provider.model;
 
-    const analysis = await analyzeMeeting({
-      transcript: transcriptValidation.value,
-      provider,
-      signal: request.signal,
-    });
+    let analysis;
+    try {
+      analysis = await analyzeMeeting({
+        transcript: transcriptValidation.value,
+        provider,
+        signal: request.signal,
+      });
+    } catch (error) {
+      // Fallback on semantic validation failures (e.g. evidence mismatch) when a
+      // separate fallback provider is configured.
+      if (error instanceof AnalysisValidationError && !deps.getProvider) {
+        const fallbackProvider = getFallbackProviderFromEnv(env);
+        if (fallbackProvider) {
+          providerId = fallbackProvider.id;
+          model = fallbackProvider.model;
+          analysis = await analyzeMeeting({
+            transcript: transcriptValidation.value,
+            provider: fallbackProvider,
+            signal: request.signal,
+          });
+        } else {
+          throw error;
+        }
+      } else {
+        throw error;
+      }
+    }
 
     status = 200;
     if (releaseBudget) await releaseBudget("success");

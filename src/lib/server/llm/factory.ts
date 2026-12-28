@@ -31,6 +31,13 @@ export function createLLMProviderFromEnv(env: EnvRecord): LLMProvider {
   });
 }
 
+export function getFallbackProviderFromEnv(env: EnvRecord = process.env): LLMProvider | null {
+  if (isMockLLMEnabled(env)) return null;
+  const runtime = loadLLMRuntimeConfig(env);
+  if (!runtime.fallback) return null;
+  return createProviderFromConfig(runtime.fallback);
+}
+
 /** Ленивый singleton на процесс/инстанс serverless-функции. */
 export function getLLMProvider(): LLMProvider {
   if (process.env.NODE_ENV === "test" && testOverride) {
