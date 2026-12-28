@@ -38,8 +38,8 @@ export const LLM_PROVIDER_REGISTRY = {
   gemini: {
     id: "gemini",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta",
-    defaultModel: "gemini-2.5-flash",
-    allowedModels: ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"],
+    defaultModel: "gemini-3.1-flash-lite-preview",
+    allowedModels: ["gemini-3.1-flash-lite-preview", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"],
   },
   dahl: {
     id: "dahl",
