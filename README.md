@@ -48,7 +48,7 @@ MeetingBrief — учебный fullstack-проект для портфолио
 - Относительные сроки сохраняются как в тексте; календарные даты не вычисляются.
 - Ограничения cost/rate protection выполняются конфигурацией окружения и не гарантируют глобальную квоту между произвольными serverless-инстансами без Upstash.
 - Строгая схема и evidence-проверка снижают риск выдумок, но не дают 100%-ную гарантию отсутствия галлюцинаций.
-- Текущий production-настройки Dahl можно проверить только по фактически настроенному окружению Vercel; ключи и конфигурация в репозиторий не публикуются.
+- Основной текущий провайдер — Dahl с моделью `deepseek-ai/DeepSeek-V4-Flash-0731`; фактическую production-конфигурацию окружения Vercel можно проверить только в самом Vercel, ключи и конфигурация в репозиторий не публикуются.
 
 ## Стек и архитектура
 
@@ -85,7 +85,7 @@ flowchart LR
 
 ## LLM-провайдеры и Dahl
 
-Адаптеры поддерживают Groq, Gemini, Dahl и SuperToken. Для портфолио может использоваться Dahl с моделью `deepseek-ai/DeepSeek-V4-Flash-0731`; выбор задаётся server-only переменными окружения.
+Основной текущий провайдер — Dahl с моделью `deepseek-ai/DeepSeek-V4-Flash-0731`. Адаптеры также поддерживают Groq, Gemini и SuperToken; выбор провайдера и модели задаётся server-only переменными окружения.
 
 Подтверждённый локальный live-smoke для Dahl с исправленным промптом завершился HTTP 200 для кейсов A-001/A-006. Фактическая A-006 в golden dataset требует задачу «нарисовать баннер» с ответственным «Сергей», сроком «среда» и evidence «Сергей, нарисуй баннер к среде». Артефакт: `docs/evidence/p0.7-deepseek-live-acceptance.md`. Это не гарантирует стабильное качество провайдера на всех сценариях.
 
@@ -128,16 +128,16 @@ Production-деплой выполняется отдельно с явной п
 
 Полный шаблон: `.env.example`. Все ключи и настройки провайдера должны быть server-only, без `NEXT_PUBLIC_*`.
 
-| Переменная | Назначение |
-|---|---|
-| `LLM_PROVIDER` / `LLM_MODEL` / `LLM_BASE_URL` | Провайдер и модель (allowlist) |
-| `DAHL_API_KEY` / `SUPERTOKEN_API_KEY` / `LLM_API_KEY` | Server-only ключи провайдера |
-| `LLM_FALLBACK_PROVIDER` | Опциональный fallback для 429/503, но не активирован по умолчанию |
-| `LLM_TIMEOUT_MS` / `LLM_MAX_OUTPUT_TOKENS` | Таймаут и лимит вывода |
-| `MAX_TRANSCRIPT_LENGTH` | Максимальная длина транскрипта |
-| `RATE_LIMIT_*` / `AI_*` | Rate, concurrency, token budget и circuit breaker |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Distributed rate limit/budget в production |
-| `ALLOWED_ORIGINS` / `TRUST_PROXY_HEADERS` | Ограничение origin и доверенные proxy-заголовки |
+| Переменная                                            | Назначение                                                        |
+| ----------------------------------------------------- | ----------------------------------------------------------------- |
+| `LLM_PROVIDER` / `LLM_MODEL` / `LLM_BASE_URL`         | Провайдер и модель (allowlist)                                    |
+| `DAHL_API_KEY` / `SUPERTOKEN_API_KEY` / `LLM_API_KEY` | Server-only ключи провайдера                                      |
+| `LLM_FALLBACK_PROVIDER`                               | Опциональный fallback для 429/503, но не активирован по умолчанию |
+| `LLM_TIMEOUT_MS` / `LLM_MAX_OUTPUT_TOKENS`            | Таймаут и лимит вывода                                            |
+| `MAX_TRANSCRIPT_LENGTH`                               | Максимальная длина транскрипта                                    |
+| `RATE_LIMIT_*` / `AI_*`                               | Rate, concurrency, token budget и circuit breaker                 |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Distributed rate limit/budget в production                        |
+| `ALLOWED_ORIGINS` / `TRUST_PROXY_HEADERS`             | Ограничение origin и доверенные proxy-заголовки                   |
 
 ## Команды
 
@@ -169,9 +169,10 @@ npm run check
 ## Безопасность и приватность
 
 - Ключи LLM находятся только на сервере.
-- Транскрипт не логируется; логи могут содержать технические метаданные, но не текст встречи.
+- MeetingBrief не сохраняет расшифровки: нет БД, истории и аккаунтов; текст не записывается в логи приложения и не сохраняется в browser storage.
+- При явном запуске анализа расшифровка передаётся внешнему AI-провайдеру (основной — Dahl) для обработки. MeetingBrief не контролирует и не гарантирует условия хранения данных на стороне провайдера; не вставляйте конфиденциальные данные без разрешения.
 - Ответ API использует `Cache-Control: no-store`.
-- Подробнее: [SECURITY.md](SECURITY.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), [docs/PRIVACY.md](docs/PRIVACY.md).
+- Подробнее: [docs/PRIVACY.md](docs/PRIVACY.md), [SECURITY.md](SECURITY.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
 ## Планы дальнейшего развития
 

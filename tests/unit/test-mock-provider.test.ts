@@ -59,6 +59,26 @@ describe("createTestMockProvider", () => {
     });
   });
 
+  it("для демонстрационной расшифровки возвращает 4 задачи, включая вёрстку Елены", async () => {
+    const raw = JSON.parse(
+      await provider.generateStructured(
+        inputFor(
+          "Мария: Да, подготовлю финальный макет до вторника.\nЕлена: Тогда я напишу текст для главной страницы. Сделаю это завтра.\nИгорь: Нет, верстку забирает Елена. Я подключаю оплату. Подключу тестовый платёжный модуль к пятнице.",
+        ),
+      ),
+    ) as { summary: string; tasks: Array<Record<string, unknown>> };
+
+    expect(raw.tasks).toHaveLength(4);
+    expect(raw.tasks[2]).toMatchObject({
+      title: "Сверстать главную страницу",
+      assignee: "Елена",
+      assigneeEvidence: "Игорь: Нет, верстку забирает Елена.",
+      deadline: null,
+      deadlineEvidence: null,
+      evidence: "Игорь: Нет, верстку забирает Елена.",
+    });
+  });
+
   it("поддерживает маркеры NO_TASKS, ERROR, SLOW и FAIL_ONCE", async () => {
     const noTasks = JSON.parse(
       await provider.generateStructured(inputFor("Обсудили планы. [MOCK:NO_TASKS]")),

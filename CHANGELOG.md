@@ -8,6 +8,7 @@
 - Added demo-only UI states: Empty, Draft, Loading, Ready, No tasks, Error, Stale.
 - Minimal extraction-prompt improvements for direct assignments, explicit assignees/deadlines, cancellation, and concrete summaries.
 - Documentation and evidence for Dahl/DeepSeek live smoke checks.
+- P0.8: demo result includes Elena's layout task grounded in the example transcript; privacy docs and UI copy clarify MeetingBrief storage vs. external AI provider processing.
 
 ### Provider support
 

@@ -11,8 +11,8 @@ UI (React client)
   -> API Route (server boundary)
     -> Request validation / security checks
       -> Analysis service
-        -> LLM provider adapter (Groq)
-          -> Groq API
+        -> LLM provider adapter (текущий основной — Dahl)
+          -> Dahl API
         <- raw JSON text
       <- Zod parse + evidence validation + normalization
     <- safe DTO / safe error
@@ -39,14 +39,14 @@ UI (React client)
 1. Пользователь вводит transcript в client state.
 2. Hook валидирует пустоту/лимит и отправляет `POST /api/analyze`.
 3. Route handler проверяет method/origin/rate limit/content-type/body/JSON/schema/length.
-4. `analyzeMeeting()` вызывает LLM provider со strict JSON schema.
+4. `analyzeMeeting()` вызывает внешний LLM provider (текущий основной — Dahl, модель `deepseek-ai/DeepSeek-V4-Flash-0731`) со strict JSON schema.
 5. Ответ парсится JSON.parse + Zod.
 6. `validateAnalysisEvidence()` подтверждает `evidence` (и опционально assignee/deadline evidence) по нормализованному исходному тексту.
 7. Сервер возвращает DTO с server-generated `id`; ошибки — нормализованные.
 
 ## Почему без БД
 
-Для P0.1 не нужна история/аккаунты. Отсутствие хранения уменьшает риск и объём MVP. См. ADR 0004.
+Для P0.1 не нужна история/аккаунты. MeetingBrief не хранит расшифровки и результаты, что уменьшает риск и объём MVP. При явном запуске анализа текст передаётся внешнему AI-провайдеру для обработки; условия хранения на стороне провайдера MeetingBrief не контролирует. См. ADR 0004 и `docs/PRIVACY.md`.
 
 ## Evidence strategy
 

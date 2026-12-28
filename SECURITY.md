@@ -9,10 +9,11 @@
 
 ## Обработка данных
 
-- Расшифровка отправляется на сервер приложения и затем во внешний LLM-провайдер для анализа.
+- Расшифровка отправляется на сервер приложения и затем во внешний LLM-провайдер (основной текущий — Dahl, модель `deepseek-ai/DeepSeek-V4-Flash-0731`) только при явном запуске анализа.
+- MeetingBrief не сохраняет расшифровки и результаты: нет БД, истории встреч и файлового хранилища.
 - Текст расшифровки и сырой ответ модели не пишутся в логи.
 - Логи содержат только безопасные метаданные: `requestId`, статус, длительность, код ошибки, provider, model.
-- История встреч не сохраняется (нет БД/файлового хранилища).
+- MeetingBrief не контролирует и не гарантирует условия и сроки хранения данных на стороне внешнего AI-провайдера; см. `docs/PRIVACY.md`.
 
 ## Защитные меры в приложении
 
@@ -45,7 +46,6 @@
 - Circuit breaker opens after repeated provider failures/timeouts/rate limits and auto-recovers after cooldown.
 - Concurrency slot is reserved before LLM call and released on success/error/timeout (TTL lease protects from stuck slots).
 - Logs remain metadata-only (no transcript, no keys).
-
 
 ## P0.5.7 security closure (config hardening)
 

@@ -1,6 +1,6 @@
 # Screenshots
 
-Эти скриншоты сняты Playwright в **mock-режиме** (`ENABLE_MOCK_LLM=true`), без реальных запросов к Groq.
+Эти скриншоты сняты Playwright в **mock-режиме** (`ENABLE_MOCK_LLM=true`), без реальных запросов к AI-провайдеру (включая Dahl).
 
 - `desktop-empty.png` — desktop 1440, пустое состояние.
 - `desktop-success.png` — desktop 1440, успешный результат (mock).

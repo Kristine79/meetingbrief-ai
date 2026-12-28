@@ -12,6 +12,7 @@ import {
   type AnalysisError,
   type AnalysisStatus,
 } from "../hooks/use-meeting-analysis";
+import { DEMO_SUCCESS_RESULT } from "../lib/demo";
 import { EXAMPLE_TRANSCRIPT } from "../lib/example";
 import { ResultPanel } from "./ResultPanel";
 import { TranscriptPanel } from "./TranscriptPanel";
@@ -34,36 +35,8 @@ const DEMO_NO_TASKS_TRANSCRIPT = `Созвон по статусу проект�
 Оля: Договорились вернуться к обсуждению, если появятся новые данные.
 Игорь: Пока просто фиксируем текущее состояние и продолжаем мониторинг без изменений процесса.`;
 
-const DEMO_STALE_TRANSCRIPT = EXAMPLE_TRANSCRIPT + "\n\nДополнительно: уточнить бюджет до конца недели.";
-
-const DEMO_SUCCESS_RESULT: MeetingAnalysis = {
-  summary:
-    "Команда планирует показать первую версию личного кабинета в следующий четверг. Мария подготовит финальный макет до вторника, Елена напишет текст завтра, а Игорь подключит тестовый платёжный модуль к пятнице.",
-  tasks: [
-    {
-      id: "demo-1",
-      title: "Подготовить финальный макет главной страницы",
-      assignee: "Мария",
-      deadline: "до вторника",
-      evidence: "Мария: Да, подготовлю финальный макет до вторника.",
-    },
-    {
-      id: "demo-2",
-      title: "Написать текст для главной страницы",
-      assignee: "Елена",
-      deadline: "завтра",
-      evidence: "Елена: Тогда я напишу текст для главной страницы. Сделаю это завтра.",
-    },
-    {
-      id: "demo-3",
-      title: "Подключить тестовый платёжный модуль",
-      assignee: "Игорь",
-      deadline: "к пятнице",
-      evidence:
-        "Игорь: Нет, верстку забирает Елена. Я подключаю оплату. Подключу тестовый платёжный модуль к пятнице.",
-    },
-  ],
-};
+const DEMO_STALE_TRANSCRIPT =
+  EXAMPLE_TRANSCRIPT + "\n\nДополнительно: уточнить бюджет до конца недели.";
 
 const DEMO_NO_TASKS_RESULT: MeetingAnalysis = {
   summary:
@@ -83,15 +56,13 @@ function demoError(kind: DemoErrorKind): AnalysisError {
   if (kind === "invalid") {
     return {
       code: "INVALID_AI_RESPONSE",
-      message:
-        "Не получилось разобрать ответ. Транскрипт сохранён — попробуйте повторить сборку.",
+      message: "Не получилось разобрать ответ. Транскрипт сохранён — попробуйте повторить сборку.",
       requestId: "demo",
     };
   }
   return {
     code: "PROVIDER_TIMEOUT",
-    message:
-      "Сборка заняла больше 45 секунд. Транскрипт остался в поле — попробуйте повторить.",
+    message: "Сборка заняла больше 45 секунд. Транскрипт остался в поле — попробуйте повторить.",
     requestId: "demo",
   };
 }
@@ -190,7 +161,9 @@ export function MeetingWorkspace({ maxTranscriptLength, mode }: MeetingWorkspace
       : null;
 
   const isStale = !isDemo ? real.isStale : demoMode === "stale";
-  const canUseResult = !isDemo ? real.canUseResult : demoMode === "success" || demoMode === "noTasks";
+  const canUseResult = !isDemo
+    ? real.canUseResult
+    : demoMode === "success" || demoMode === "noTasks";
   const validationError = !isDemo ? real.validationError : null;
   const lastClearedTranscript = !isDemo ? real.lastClearedTranscript : null;
 
@@ -268,7 +241,9 @@ export function MeetingWorkspace({ maxTranscriptLength, mode }: MeetingWorkspace
           <div className="mx-auto w-full max-w-[var(--container-max)] px-5 sm:px-8 lg:px-10 demo-inner">
             <div className="demo-label">
               <span className="demo-badge">Демо-режим</span>
-              <span className="demo-note">Прототип состояний интерфейса, без реальных AI-запросов</span>
+              <span className="demo-note">
+                Прототип состояний интерфейса, без реальных AI-запросов
+              </span>
             </div>
             <div className="demo-controls">
               <div className="demo-states" role="group" aria-label="Состояния прототипа">
@@ -308,7 +283,10 @@ export function MeetingWorkspace({ maxTranscriptLength, mode }: MeetingWorkspace
 
       <header className="border-b border-default">
         <div className="mx-auto flex min-h-[84px] w-full max-w-[var(--container-max)] items-center justify-between gap-4 px-5 py-[18px] sm:px-8 lg:px-10">
-          <Link href="/" className="inline-flex min-h-[44px] items-center gap-3 rounded-lg no-underline">
+          <Link
+            href="/"
+            className="inline-flex min-h-[44px] items-center gap-3 rounded-lg no-underline"
+          >
             <BrandMark className="h-10 w-10 shrink-0" />
             <span className="flex min-w-0 flex-col gap-[3px]">
               <span className="font-display text-[1.5rem] leading-none tracking-[-0.012em] text-text">
@@ -376,8 +354,8 @@ export function MeetingWorkspace({ maxTranscriptLength, mode }: MeetingWorkspace
       <footer className="border-t border-default">
         <div className="mx-auto flex w-full max-w-[var(--container-max)] flex-col gap-1.5 px-5 py-5 text-small leading-relaxed text-muted sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-8 lg:px-10">
           <p>
-            MeetingBrief не хранит текст: текст живёт только на этой странице и исчезает при
-            перезагрузке.
+            MeetingBrief не сохраняет текст в базе или истории. При запуске анализа он передаётся
+            внешнему AI-провайдеру, а со страницы исчезает при перезагрузке.
           </p>
           <p className="sm:text-right">
             AI может ошибаться - сверяйте задачи с фрагментами текста.

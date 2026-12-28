@@ -96,7 +96,8 @@ test.describe("MeetingBrief", () => {
     );
     await page.getByRole("button", { name: "Составить протокол" }).click();
     await expect(page.getByText("Команда готовит демо личного кабинета")).toBeVisible();
-    await expect(page.getByText("3 задачи", { exact: true })).toBeVisible();
+    await expect(page.getByText("4 задачи", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Сверстать главную страницу" })).toBeVisible();
 
     const noOverflowSuccess = await page.evaluate(() => {
       const el = document.documentElement;

@@ -48,7 +48,7 @@ The project includes these additional, implemented engineering capabilities:
 - Relative deadlines remain textual; no calendar date is invented.
 - Cost/rate protection depends on environment configuration and is not a global serverless guarantee without Upstash.
 - Strict schemas and evidence validation reduce hallucination risk, but do not provide a 100% guarantee against incorrect model output.
-- Dahl's production configuration can be confirmed only from the actual Vercel environment; credentials are never published here.
+- The current primary provider is Dahl with `deepseek-ai/DeepSeek-V4-Flash-0731`; the actual Vercel production configuration can only be confirmed from that environment, and credentials are never published here.
 
 ## Stack and Architecture
 
@@ -85,7 +85,7 @@ flowchart LR
 
 ## LLM Providers and Dahl
 
-Adapters support Groq, Gemini, Dahl, and SuperToken. Dahl can be configured with `deepseek-ai/DeepSeek-V4-Flash-0731`; provider/model selection is server-only environment configuration.
+The current primary provider is Dahl with model `deepseek-ai/DeepSeek-V4-Flash-0731`. Adapters also support Groq, Gemini, and SuperToken; provider and model selection is server-only environment configuration.
 
 A confirmed local Dahl live smoke with the updated prompt returned HTTP 200 for A-001/A-006. The actual A-006 golden-dataset fixture requires the task “нарисовать баннер”, assignee “Сергей”, deadline “среда”, and evidence “Сергей, нарисуй баннер к среде”. Evidence: `docs/evidence/p0.7-deepseek-live-acceptance.md`. This does not guarantee stable provider quality across every scenario.
 
@@ -128,16 +128,16 @@ Production deployment requires separate verification of the project ID/name, pro
 
 See `.env.example` for the complete template. Provider configuration and secrets must be server-only; never use `NEXT_PUBLIC_*` for secrets.
 
-| Variable | Purpose |
-|---|---|
-| `LLM_PROVIDER` / `LLM_MODEL` / `LLM_BASE_URL` | Provider/model allowlist configuration |
-| `DAHL_API_KEY` / `SUPERTOKEN_API_KEY` / `LLM_API_KEY` | Server-only provider keys |
-| `LLM_FALLBACK_PROVIDER` | Optional fallback for 429/503; not activated by default |
-| `LLM_TIMEOUT_MS` / `LLM_MAX_OUTPUT_TOKENS` | Timeout and output token limit |
-| `MAX_TRANSCRIPT_LENGTH` | Maximum transcript length |
-| `RATE_LIMIT_*` / `AI_*` | Rate, concurrency, token budget, and circuit settings |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Distributed production rate/budget storage |
-| `ALLOWED_ORIGINS` / `TRUST_PROXY_HEADERS` | Origin restrictions and trusted proxy settings |
+| Variable                                              | Purpose                                                 |
+| ----------------------------------------------------- | ------------------------------------------------------- |
+| `LLM_PROVIDER` / `LLM_MODEL` / `LLM_BASE_URL`         | Provider/model allowlist configuration                  |
+| `DAHL_API_KEY` / `SUPERTOKEN_API_KEY` / `LLM_API_KEY` | Server-only provider keys                               |
+| `LLM_FALLBACK_PROVIDER`                               | Optional fallback for 429/503; not activated by default |
+| `LLM_TIMEOUT_MS` / `LLM_MAX_OUTPUT_TOKENS`            | Timeout and output token limit                          |
+| `MAX_TRANSCRIPT_LENGTH`                               | Maximum transcript length                               |
+| `RATE_LIMIT_*` / `AI_*`                               | Rate, concurrency, token budget, and circuit settings   |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Distributed production rate/budget storage              |
+| `ALLOWED_ORIGINS` / `TRUST_PROXY_HEADERS`             | Origin restrictions and trusted proxy settings          |
 
 ## Commands
 
@@ -169,9 +169,10 @@ See [docs/TESTING.md](docs/TESTING.md) and [docs/evidence](docs/evidence/).
 ## Security and Privacy
 
 - LLM keys exist only on the server.
-- Transcript text is not logged; logs contain technical metadata rather than meeting text.
+- MeetingBrief does not store transcripts: there is no database, history, or accounts; transcript text is not written to application logs or browser storage.
+- When analysis is explicitly started, the transcript is sent to an external AI provider (currently Dahl) for processing. MeetingBrief does not control or guarantee the provider's data retention; do not paste confidential data without permission.
 - API responses use `Cache-Control: no-store`.
-- See [SECURITY.md](SECURITY.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), and [docs/PRIVACY.md](docs/PRIVACY.md).
+- See [docs/PRIVACY.md](docs/PRIVACY.md), [SECURITY.md](SECURITY.md), and [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
 ## Future Plans
 

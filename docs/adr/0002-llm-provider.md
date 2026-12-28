@@ -1,4 +1,4 @@
-# ADR 0002: LLM-провайдер Groq через server-only адаптер
+# ADR 0002: LLM-провайдер через server-only адаптер
 
 - Статус: Accepted
 - Дата: 2026-05-07
@@ -27,10 +27,16 @@
 
 * Нужна ручная поддержка allowlist при добавлении провайдеров.
 
+## Обновление P0.7 (актуальная конфигурация)
+
+- Основной текущий провайдер: **Dahl** (`https://inference.dahl.global/v1`, модель `deepseek-ai/DeepSeek-V4-Flash-0731`).
+- Groq остаётся одним из поддерживаемых адаптеров, но не является текущим основным провайдером.
+- Fallback по умолчанию не активирован; при явной настройке резервный запрос возможен только для временных ошибок 429/503.
+
 ## Обновление P0.4-H (2026-12-27)
 
 - Добавлен SuperToken (`https://std.ai.id/v1`, модель `supertoken/DeepSeek-V4-Flash-0731`) как OpenAI-compatible провайдер.
-- Dahl (`https://inference.dahl.global/v1`, `deepseek-ai/DeepSeek-V4-Flash-0731`) оставлен как резервный провайдер.
+- Dahl (`https://inference.dahl.global/v1`, `deepseek-ai/DeepSeek-V4-Flash-0731`) добавлен как провайдер с provider-specific ключом.
 - Поддержан configurable fallback: primary -> fallback только при временной недоступности (HTTP 429/503), максимум 1 резервная попытка, без циклов.
 - Ключи: provider-specific (`SUPERTOKEN_API_KEY`, `DAHL_API_KEY`) с fallback на `LLM_API_KEY` для совместимости.
 - Общий timeout сохраняется; токеновый бюджет резервируется с учётом обеих попыток.
