@@ -14,6 +14,9 @@ next-env.d.ts
 /blob-report/
 /playwright/.cache/
 
+# локальные файлы, скачанные E2E-проверкой экспорта (не коммитятся)
+/docs/exports/
+
 # local environment and secrets
 .env
 .env.*

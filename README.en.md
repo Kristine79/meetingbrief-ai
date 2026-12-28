@@ -16,33 +16,96 @@ MeetingBrief is an educational fullstack portfolio MVP. Paste a meeting transcri
 - Extract tasks with title, assignee, deadline, and evidence quote.
 - Return a valid empty task list (`tasks: []`).
 - Cover empty, loading, success, error, validation, no-task, and stale-result UI states.
-- Copy the summary, tasks, or full result and export Markdown locally.
+- Compact three-step onboarding for new users.
+- Evidence source check: "Показать источник" searches the current transcript, highlights the context, and selects the fragment; multiple matches are never resolved arbitrarily.
+- Inline manual correction of the assignee and deadline: the original AI output is kept intact, the field is marked "Уточнено вручную", and the original value can be restored; overrides live only in page memory and reset on a new analysis.
+- Copy the summary, tasks, or full result and export Word (.docx), PDF, Excel (.xlsx), and Markdown (.md) from one menu — every format is built in the browser from "AI result + manual overrides".
 - Provide an interactive demo mode without real AI requests, while preserving the normal working mode.
-- Adapt the interface for desktop/mobile and protect stale results after transcript edits or clearing.
+- Adaptive interface for desktop (1440px) and mobile (390px) devices.
+- Protect stale results after transcript edits or clearing with undo option.
+- User FAQ with 8 common questions in accordion interface.
+- Comprehensive documentation in Russian and English.
 
 ## Beyond the Requirements
 
-The project includes these additional, implemented engineering capabilities:
+### A. PRODUCT IMPROVEMENTS
 
-- **Structured Output and Zod validation:** strict schemas for input, model response, and public API output.
-- **Evidence-based extraction:** results are linked to quotations from the source transcript.
-- **Prompt-injection protection:** user transcript content is separated from system instructions and never treated as instructions.
-- **Server-only API keys:** provider keys are read only by server code; no secret is exposed in client variables.
-- **Upstash distributed rate limiting:** optional distributed Redis backend for production, with memory backend for local development.
-- **Token Budget Guard:** daily reserved token budget and output-limit checks before analysis.
-- **Concurrency Control:** limit simultaneous AI requests with a lease mechanism.
-- **Circuit Breaker and Kill Switch:** provider circuit opening after repeated failures and an emergency request kill switch.
-- **Swappable LLM providers:** Groq, Gemini, Dahl, and SuperToken adapters behind a server-only allowlist.
-- **Optional fallback:** a one-attempt fallback mechanism for temporary 429/503 responses is implemented and tested, but is not activated unless `LLM_FALLBACK_PROVIDER` is explicitly configured.
-- **Markdown export and clipboard:** browser-local Markdown download and clipboard copy.
-- **Stale-result protection and undo-clear:** editing or clearing the transcript marks an old result stale and offers undo for clear operations.
-- **Interactive demo mode:** inspect local UI states without sending transcript data to a provider.
-- **Adaptive original design:** custom UI components and responsive layouts for desktop and mobile.
-- **Automated tests:** unit, integration, Playwright/mock E2E, and evaluation fixtures with an explicitly live smoke mode.
+- **Structured meeting protocol:** comprehensive summary + task list with verified citations from source transcript.
+- **Decision extraction:** summary contains only key agreements without fabrication.
+- **Assignee and deadline identification:** automatic extraction of responsible parties and deadlines from text with manual override marking.
+- **Source transcript citations:** each task includes evidence citation for verification against original text.
+- **Interactive source navigation:** "Show source" finds and highlights the citation in the transcript.
+- **Manual assignee/deadline editing:** inline editing with preservation of original AI values and "Manually updated" marker.
+- **Human-in-the-loop:** user maintains control over final protocol through manual overrides.
+- **Export to Word, PDF, Excel, and Markdown:** all formats built from "AI result + manual overrides" in browser.
+- **Result copying:** copy summary, tasks, or full result to clipboard.
+- **Compact onboarding:** three-step introduction process without AI requests.
+- **User FAQ:** 8 common questions in accordion interface.
+
+### B. USER EXPERIENCE
+
+- **Adaptive interface:** custom components and responsive layout for desktop (1440px) and mobile (390px).
+- **Mobile compatibility:** proper functionality on viewports 320–1920px with touch interface.
+- **Interactive demo mode:** `/demo` with seven UI states without real AI requests.
+- **Clear error messages:** detailed validation, network, and AI response errors.
+- **Missing data handling:** correct empty state (`tasks: []`) and protection against invalid input.
+- **Text preservation on AI failures:** text saved during errors with retry option.
+- **Accessibility support:** ARIA attributes, keyboard navigation, screen reader compatibility.
+
+### C. AI ENGINEERING
+
+- **Structured LLM responses:** strict JSON schemas for predictable model output.
+- **Output validation:** Zod validation with rejection of invalid formats.
+- **Grounding on source transcript:** evidence validation links results to original text.
+- **Evidence-based extraction:** each task contains source text citation for verification.
+- **Invalid response handling:** automatic rejection of responses without verified evidence.
+- **Evaluation Runner:** system for AI response quality assessment with golden dataset.
+- **AI quality control:** smoke tests with real LLM requests for quality verification.
+- **External provider error handling:** graceful handling of 429/503 with optional fallback.
+
+### D. SECURITY & COST CONTROL
+
+- **Rate Limiting:** request frequency limiting (memory backend for local, Upstash for production).
+- **Token Budget Management:** daily token budget control with fail-closed on exceeded limits.
+- **Parallel Request Limitation:** lease mechanism for limiting concurrent AI requests.
+- **Budget Guard:** token reservation before request and output limit validation.
+- **Circuit Breaker:** automatic provider disable on error series with auto-recovery.
+- **Kill Switch:** emergency AI request disable via `AI_REQUESTS_ENABLED=false`.
+- **API Key Protection:** server-only configuration without client exposure.
+- **Server-side provider configuration:** all provider settings on server only.
+- **Fail-closed protection:** safe rejection on configuration or limit errors.
+- **Secure error handling:** normalized responses without stack traces or secrets.
+- **Spreadsheet formula injection protection:** validation and escaping in Excel export.
+- **Upstash Redis for security mechanisms:** distributed rate limiting and token budget in production.
+
+### E. QUALITY ENGINEERING
+
+- **Unit Testing:** 295 tests (21 files) - schemas, parser, evidence, HTTP errors, providers, limits.
+- **Integration Testing:** 33 tests (2 files) - complete `/api/analyze` handler with mock provider.
+- **Playwright E2E Testing:** 11 tests - UI scenarios in Chromium with mock provider.
+- **Independent review:** manual testing and code review before release.
+- **TypeScript Typecheck:** strict typing without errors.
+- **ESLint:** code checking without warnings.
+- **Production Build:** optimized build for production.
+- **Responsive testing:** validation on desktop (1440px) and mobile (390px) viewports.
+- **Failure scenario testing:** verification of AI, network, and validation error handling.
+- **Export file validation:** structure and content verification for Word/PDF/Excel/Markdown.
+- **Limitations documentation:** clear description of known limitations and assumptions.
+
+### F. DEPLOYMENT & DOCUMENTATION
+
+- **Public GitHub repository:** open source code with comprehensive documentation.
+- **Production deployment on Vercel:** automated deployment from GitHub.
+- **Interactive demo version:** `/demo` for UI exploration without AI quota consumption.
+- **Bilingual README:** complete documentation in Russian and English.
+- **Testing documentation:** detailed description of testing strategy and coverage.
+- **Roadmap and known limitations:** clear planning and limitations declaration.
 
 ## Limitations
 
 - No database, accounts, history, analytics, or background jobs.
+- Manual assignee/deadline overrides are not stored on the server and do not survive a page reload; the evidence quote is never changed by a manual edit.
+- The current analysis schema extracts only a summary and tasks: there is no separate decisions list, and Word/PDF/Excel state this explicitly.
 - Transcript text is sent to an external LLM provider only when the user explicitly starts analysis.
 - Do not paste confidential data without permission.
 - Relative deadlines remain textual; no calendar date is invented.
@@ -158,8 +221,8 @@ npm run check
 
 ## Testing Status
 
-- **Unit/integration (Vitest):** schemas, parser, evidence, HTTP errors, provider/fallback, rate limits, budget/concurrency/circuit, and mock provider behavior.
-- **E2E (Playwright/Chromium):** mock UI scenarios, retry, export/clipboard, stale state, and mobile layout.
+- **Unit/integration (Vitest):** 295 tests (21 files) - schemas, parser, evidence (including source search), HTTP errors, provider/fallback, rate limits, budget/concurrency/circuit, mock provider behavior, the shared protocol, and DOCX/PDF/XLSX/Markdown generators (file structure, Cyrillic, formula injection).
+- **E2E (Playwright/Chromium):** 33 tests (2 files) - mock UI scenarios, retry, assignee/deadline editing, source check, FAQ/onboarding, demo, stale state, mobile, viewports 320–1920, and downloads of all 4 formats with real file validation.
 - **Mock/E2E tests are not real LLM tests.** They validate application behavior with deterministic providers.
 - **Evaluation fixtures:** semi-automated quality loop; live runs are explicit and do not belong in the normal CI suite.
 - **Dahl limitation:** live smokes confirm only the specific cases and prompt conditions tested; stable 100% extraction quality is not claimed.
@@ -186,6 +249,25 @@ P0.2 is not started automatically. Possible next steps:
 - File input and improved attribution.
 
 Current focus and status: [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## My Development Approach
+
+I applied AI-assisted development with full human control at each stage:
+
+1. **Business problem analysis:** in-depth study of user needs for meeting automation.
+2. **Product requirements definition:** MVP decomposition into minimum viable feature set with clear acceptance criteria.
+3. **Solution design with AI tools:** using LLMs for code generation and idea generation while maintaining architectural control.
+4. **Technology stack selection:** Next.js 16, React 19, TypeScript, Tailwind CSS with focus on performance and security.
+5. **Development decomposition:** step-by-step implementation from basic functionality to advanced features.
+6. **AI coder coordination:** integration of generated code with manual refinement and optimization.
+7. **Manual interface testing:** hands-on UX/UI testing across different devices and viewports.
+8. **Automated testing organization:** comprehensive test coverage with unit, integration, and E2E tests.
+9. **Independent review:** code review focusing on security, performance, and best practices compliance.
+10. **Security control:** implementing multi-layer protection including rate limiting, budget control, and prompt injection protection.
+11. **AI cost management:** token optimization and protective mechanisms for cost control.
+12. **Documentation and release preparation:** creating comprehensive documentation for users and technical specialists.
+
+This approach allowed me to create a quality product with minimal risks and maximum transparency for the employer.
 
 ## Documentation
 

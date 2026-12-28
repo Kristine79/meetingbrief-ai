@@ -12,10 +12,13 @@ import {
   type AnalysisError,
   type AnalysisStatus,
 } from "../hooks/use-meeting-analysis";
+import { useTaskOverrides } from "../hooks/use-task-overrides";
 import { DEMO_SUCCESS_RESULT } from "../lib/demo";
 import { EXAMPLE_TRANSCRIPT } from "../lib/example";
+import { FaqSection } from "./FaqSection";
+import { Onboarding } from "./Onboarding";
 import { ResultPanel } from "./ResultPanel";
-import { TranscriptPanel } from "./TranscriptPanel";
+import { TranscriptPanel, type SourceRequest } from "./TranscriptPanel";
 
 type DemoMode = "empty" | "draft" | "loading" | "success" | "noTasks" | "error" | "stale";
 type DemoErrorKind = "timeout" | "rate" | "invalid";
@@ -89,6 +92,12 @@ export function MeetingWorkspace({ maxTranscriptLength, mode }: MeetingWorkspace
   const [demoMode, setDemoMode] = useState<DemoMode | null>(isDemoRoute ? "empty" : null);
   const [demoErrorKind, setDemoErrorKind] = useState<DemoErrorKind>("timeout");
   const [demoDraftText, setDemoDraftText] = useState(DEMO_DRAFT);
+  // Проверка источника привязана к конкретному результату и сбрасывается при его смене.
+  const [sourceState, setSourceState] = useState<{
+    result: MeetingAnalysis | null;
+    request: SourceRequest | null;
+  }>({ result: null, request: null });
+  const sourceNonceRef = useRef(0);
   const demoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearDemoTimer = useCallback(() => {
@@ -166,6 +175,33 @@ export function MeetingWorkspace({ maxTranscriptLength, mode }: MeetingWorkspace
     : demoMode === "success" || demoMode === "noTasks";
   const validationError = !isDemo ? real.validationError : null;
   const lastClearedTranscript = !isDemo ? real.lastClearedTranscript : null;
+
+  // Ручные уточнения привязаны к текущему результату и сбрасываются при новом анализе.
+  const { overrides, setOverride, resetOverride } = useTaskOverrides(result);
+
+  // Смена результата (новый анализ, загрузка, очистка) закрывает прошлую проверку источника.
+  if (sourceState.result !== result) {
+    setSourceState({ result, request: null });
+  }
+
+  const activeSourceRequest = result && sourceState.result === result ? sourceState.request : null;
+
+  const handleShowSource = (task: MeetingAnalysis["tasks"][number]) => {
+    if (!result) return;
+    sourceNonceRef.current += 1;
+    setSourceState({
+      result,
+      request: {
+        taskId: task.id,
+        evidence: task.evidence,
+        nonce: sourceNonceRef.current,
+      },
+    });
+  };
+
+  const handleCloseSource = () => {
+    setSourceState((prev) => ({ ...prev, request: null }));
+  };
 
   const onTranscriptChange = (value: string) => {
     if (isDemoRoute) {
@@ -317,10 +353,7 @@ export function MeetingWorkspace({ maxTranscriptLength, mode }: MeetingWorkspace
           <h1 className="max-w-[800px] text-balance heading text-ink sm:text-[40px] lg:text-[42px]">
             Из расшифровки - <span className="italic text-primary">ясный протокол</span> встречи.
           </h1>
-          <p className="mt-2.5 max-w-[640px] text-body text-ink-soft sm:text-[15px]">
-            Вставьте диалог или заметки. Сервис выделит главное по-человечески и покажет, на каких
-            фразах основан каждый пункт для проверки.
-          </p>
+          <Onboarding maxTranscriptLength={maxTranscriptLength} showDemoLink={!isDemoRoute} />
         </div>
 
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,0.94fr)_minmax(0,1.06fr)] lg:gap-7">
@@ -337,6 +370,8 @@ export function MeetingWorkspace({ maxTranscriptLength, mode }: MeetingWorkspace
               onUndoClear={onUndoClear}
               onSubmit={onSubmit}
               isDemo={isDemo}
+              sourceRequest={activeSourceRequest}
+              onCloseSource={handleCloseSource}
             />
           </div>
 
@@ -347,8 +382,15 @@ export function MeetingWorkspace({ maxTranscriptLength, mode }: MeetingWorkspace
             isStale={isStale}
             canUseResult={canUseResult}
             onRetry={onRetry}
+            overrides={overrides}
+            onSaveOverride={setOverride}
+            onResetOverride={resetOverride}
+            onShowSource={handleShowSource}
+            activeSourceTaskId={activeSourceRequest?.taskId ?? null}
           />
         </div>
+
+        <FaqSection maxTranscriptLength={maxTranscriptLength} />
       </main>
 
       <footer className="border-t border-default">

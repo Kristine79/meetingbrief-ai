@@ -6,6 +6,7 @@ import { formatTaskCount } from "@/lib/shared/format";
 import type { MeetingAnalysis } from "@/lib/shared/schemas";
 
 import type { AnalysisError, AnalysisStatus } from "../hooks/use-meeting-analysis";
+import type { TaskOverrideField, TaskOverrides } from "../lib/protocol";
 import { ResultActions } from "./ResultActions";
 import { TaskCard } from "./TaskCard";
 
@@ -16,6 +17,11 @@ interface ResultPanelProps {
   isStale: boolean;
   canUseResult: boolean;
   onRetry: () => void;
+  overrides: TaskOverrides;
+  onSaveOverride: (taskId: string, field: TaskOverrideField, value: string) => void;
+  onResetOverride: (taskId: string, field: TaskOverrideField) => void;
+  onShowSource: (task: MeetingAnalysis["tasks"][number]) => void;
+  activeSourceTaskId: string | null;
 }
 
 const HIGHLIGHTS = [
@@ -43,6 +49,11 @@ export function ResultPanel({
   isStale,
   canUseResult,
   onRetry,
+  overrides,
+  onSaveOverride,
+  onResetOverride,
+  onShowSource,
+  activeSourceTaskId,
 }: ResultPanelProps) {
   const showSuccess = status === "success" && result !== null;
 
@@ -70,7 +81,16 @@ export function ResultPanel({
         {status === "loading" ? <LoadingState /> : null}
         {status === "error" ? <ErrorState error={error} onRetry={onRetry} /> : null}
         {showSuccess ? (
-          <SuccessState result={result} isStale={isStale} canUseResult={canUseResult} />
+          <SuccessState
+            result={result}
+            isStale={isStale}
+            canUseResult={canUseResult}
+            overrides={overrides}
+            onSaveOverride={onSaveOverride}
+            onResetOverride={onResetOverride}
+            onShowSource={onShowSource}
+            activeSourceTaskId={activeSourceTaskId}
+          />
         ) : null}
       </div>
     </section>
@@ -170,9 +190,23 @@ interface SuccessStateProps {
   result: MeetingAnalysis;
   isStale: boolean;
   canUseResult: boolean;
+  overrides: TaskOverrides;
+  onSaveOverride: (taskId: string, field: TaskOverrideField, value: string) => void;
+  onResetOverride: (taskId: string, field: TaskOverrideField) => void;
+  onShowSource: (task: MeetingAnalysis["tasks"][number]) => void;
+  activeSourceTaskId: string | null;
 }
 
-function SuccessState({ result, isStale, canUseResult }: SuccessStateProps) {
+function SuccessState({
+  result,
+  isStale,
+  canUseResult,
+  overrides,
+  onSaveOverride,
+  onResetOverride,
+  onShowSource,
+  activeSourceTaskId,
+}: SuccessStateProps) {
   return (
     <div className="animate-rise">
       <p className="sr-only" role="status">
@@ -207,7 +241,16 @@ function SuccessState({ result, isStale, canUseResult }: SuccessStateProps) {
         {result.tasks.length > 0 ? (
           <ol className="mt-4 space-y-3">
             {result.tasks.map((task, index) => (
-              <TaskCard key={task.id} task={task} index={index} />
+              <TaskCard
+                key={task.id}
+                task={task}
+                index={index}
+                override={overrides[task.id]}
+                onSaveOverride={onSaveOverride}
+                onResetOverride={onResetOverride}
+                onShowSource={onShowSource}
+                sourceShown={activeSourceTaskId === task.id}
+              />
             ))}
           </ol>
         ) : (
@@ -216,7 +259,12 @@ function SuccessState({ result, isStale, canUseResult }: SuccessStateProps) {
       </section>
 
       <div className="mt-6">
-        <ResultActions result={result} canUseResult={canUseResult} isStale={isStale} />
+        <ResultActions
+          result={result}
+          overrides={overrides}
+          canUseResult={canUseResult}
+          isStale={isStale}
+        />
       </div>
     </div>
   );

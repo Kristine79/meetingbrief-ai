@@ -1,48 +1,53 @@
-import type { MeetingAnalysis, MeetingTask } from "@/lib/shared/schemas";
+import {
+  MANUAL_MARKER,
+  buildExportFilename,
+  formatReportDate,
+  type MeetingProtocol,
+  type ProtocolTask,
+} from "./protocol";
 
 /** Экранирует inline-разметку Markdown в пользовательском/модельном тексте. */
 export function escapeMarkdownInline(value: string): string {
   return value.replace(/([\\`*_{}[\]<>#|])/g, "\\$1");
 }
 
-export function formatTasksAsMarkdown(tasks: MeetingTask[]): string {
+export function formatTasksAsMarkdown(tasks: readonly ProtocolTask[]): string {
   if (tasks.length === 0) return "Задач не найдено.";
 
   return tasks
     .map((task, index) => {
       const assignee = task.assignee ? escapeMarkdownInline(task.assignee) : "не указан";
       const deadline = task.deadline ? escapeMarkdownInline(task.deadline) : "не указан";
+      const assigneeMarker = task.assigneeManual ? ` (${MANUAL_MARKER})` : "";
+      const deadlineMarker = task.deadlineManual ? ` (${MANUAL_MARKER})` : "";
       return [
         `${index + 1}. **${escapeMarkdownInline(task.title)}**`,
-        `   - Ответственный: ${assignee}`,
-        `   - Срок: ${deadline}`,
+        `   - Ответственный: ${assignee}${assigneeMarker}`,
+        `   - Срок: ${deadline}${deadlineMarker}`,
         `   - Фрагмент встречи: «${escapeMarkdownInline(task.evidence)}»`,
       ].join("\n");
     })
     .join("\n\n");
 }
 
-export function formatMeetingAnalysisAsMarkdown(analysis: MeetingAnalysis): string {
+/** Markdown-версия актуального протокола (исходный AI-результат + ручные уточнения). */
+export function formatProtocolAsMarkdown(protocol: MeetingProtocol): string {
   return [
     "# MeetingBrief — итоги встречи",
     "",
+    `Дата формирования отчёта: ${formatReportDate(protocol.generatedAt)}.`,
+    "",
     "## Краткое резюме",
     "",
-    escapeMarkdownInline(analysis.summary),
+    escapeMarkdownInline(protocol.summary),
     "",
-    `## Задачи (${analysis.tasks.length})`,
+    `## Задачи (${protocol.tasks.length})`,
     "",
-    formatTasksAsMarkdown(analysis.tasks),
+    formatTasksAsMarkdown(protocol.tasks),
     "",
   ].join("\n");
 }
 
 export function buildMarkdownFilename(date: Date = new Date()): string {
-  const pad = (value: number) => String(value).padStart(2, "0");
-  const year = date.getFullYear();
-  const month = pad(date.getMonth() + 1);
-  const day = pad(date.getDate());
-  const hours = pad(date.getHours());
-  const minutes = pad(date.getMinutes());
-  return `meetingbrief-${year}-${month}-${day}-${hours}${minutes}.md`;
+  return buildExportFilename("md", date);
 }

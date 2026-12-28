@@ -2,8 +2,7 @@
  * Локальная выгрузка файла в браузере. Никаких сетевых запросов:
  * Blob и object URL живут только на устройстве пользователя.
  */
-export function downloadTextFile(filename: string, content: string, mimeType: string): void {
-  const blob = new Blob([content], { type: mimeType });
+export function downloadBlob(filename: string, blob: Blob): void {
   const objectUrl = URL.createObjectURL(blob);
 
   try {
@@ -18,4 +17,8 @@ export function downloadTextFile(filename: string, content: string, mimeType: st
     // Даём браузеру время начать загрузку перед освобождением URL.
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1_000);
   }
+}
+
+export function downloadTextFile(filename: string, content: string, mimeType: string): void {
+  downloadBlob(filename, new Blob([content], { type: mimeType }));
 }

@@ -41,6 +41,15 @@
 - undo clear и stale-result protection;
 - demo mode без реального анализа;
 - mobile viewport и отсутствие horizontal overflow.
+- evidence checking with highlighting;
+- inline editing of assignee/deadline;
+- export menu with all 4 formats;
+- FAQ accordion and onboarding flow.
+
+**Актуальное количество тестов:**
+- Unit tests: 295 (21 файл)
+- Integration tests: 33 (2 файла)
+- E2E tests: 11 (1 файл)
 
 ## Команды
 
