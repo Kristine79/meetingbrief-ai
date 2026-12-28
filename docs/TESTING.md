@@ -2,85 +2,80 @@
 
 ## Стратегия
 
-Пирамида тестов для MVP:
+Пирамида тестов MVP:
 
-1. **Unit** — быстрая проверка чистой логики (без сети/браузера).
+1. **Unit** — чистая логика без сети и браузера.
 2. **Integration** — реальный handler `POST /api/analyze` с fake/mock провайдером.
-3. **E2E** — пользовательский сценарий в Chromium с mock mode.
-4. **Evaluation fixtures** — набор синтетических сценариев для ручной/полуавтоматической проверки качества extraction.
+3. **E2E** — пользовательские сценарии в Chromium в отдельном mock-сервере.
+4. **Evaluation fixtures** — golden/smoke-сценарии для проверки extraction качества и live-smoke по явному подтверждению.
 
-Реальные запросы к Groq в автоматических тестах **не выполняются**.
+Автоматические unit/integration/E2E-прогоны не выполняют внешние LLM-запросы. Live evaluation запускается вручную отдельно и не считается обычным результатом CI.
 
 ## Что покрыто
 
 ### Unit (`tests/unit`)
 
-- `transcript` — пустота/пробелы/лимит/trim/форматирование счётчика.
-- `text` — нормализация, поиск цитаты, эвристика имени.
-- `schemas` — request/LLM/public/error схемы, лишние поля, nullability.
-- `parse-analysis` — JSON parse + schema mismatch.
-- `validate-evidence` — контрольный пример, evidence mismatch → ошибка, assignee/deadline → null при неуверенности.
-- `llm-config` — allowlist provider/model/base URL, env parsing.
-- `openai-compatible` — маппинг HTTP ошибок, timeout/abort, невалидный ответ, отсутствие секретов в ошибках.
-- `rate-limit` — окно, лимит, независимые ключи, env parsing.
-- `origin` — same-origin/proxy/allowlist/невалидный origin.
-- `markdown` — escaping, форматирование, имя файла.
-- `read-body` — лимит bytes, UTF-8.
-- `api-errors` — безопасный маппинг ошибок.
-- `test-mock-provider` — mock только dev/test, маркеры.
+- request/LLM/public/error Zod-схемы и валидация.
+- JSON parse, evidence matching и нормализация uncertain полей.
+- server-only конфигурация провайдеров и fallback.
+- OpenAI-compatible/Gemini/Dahl/SuperToken адаптеры.
+- rate limit: окно, лимиты, независимые ключи, Upstash/memory backend.
+- origin/proxy проверка и безопасный маппинг API-ошибок.
+- daily token budget, concurrency lease, circuit breaker и kill switch.
+- markdown export, clipboard helpers, mock provider и лимит тела запроса.
 
 ### Integration (`tests/integration`)
 
-- 200 контрольный пример (Friday в summary, не в дедлайнах задач).
-- 200 пустой список задач.
-- 400 пустой/пробельный/невалидный body/невалидный JSON.
-- 415 неверный Content-Type.
-- 413 большой body / длинный transcript.
-- 405 неверный метод.
-- 403 чужой Origin.
-- 429 rate limit.
-- 502 невалидный JSON от LLM / schema mismatch / evidence not found.
-- 429/503/504 ошибки провайдера.
-- 500 безопасная ошибка без утечки секрета.
-- Логи содержат только безопасные метаданные.
+- контрольный success и пустой список задач;
+- 400/415/413/405/403/429/502/503/504 и безопасные ошибки;
+- evidence/schema mismatch;
+- provider timeout, rate limit и circuit/budget сценарии;
+- fallback provider сценарии без реальной сети;
+- отсутствие секрета в ответах и логах.
 
 ### E2E (`tests/e2e`, Chromium)
 
-- Загрузка, пустое состояние.
-- Пустой submit → ошибка, сетевой запрос не отправлен.
-- Успешный анализ контрольного примера, задачи, assignee, «Срок не указан», evidence раскрывается.
-- Ошибка провайдера: сообщение, текст сохранён, retry восстанавливает результат.
-- Mobile viewport: нет горизонтального overflow, пустой и success экраны.
-- Копирование, экспорт `.md`, stale-state после редактирования.
-- Пустой список задач.
+- empty/loading/success/no-task/error/stale UI-состояния;
+- validation и retry;
+- copy/Markdown export;
+- undo clear и stale-result protection;
+- demo mode без реального анализа;
+- mobile viewport и отсутствие horizontal overflow.
 
 ## Команды
 
 ```bash
 npm run test:unit
 npm run test:integration
-npm run test:e2e
+npm run test:e2e       # Playwright mock mode
 npm run test
+npm run evaluate       # dry-run; live только вручную
+npm run check
 ```
 
 ## Evaluation fixtures
 
-Папка: `tests/fixtures/evaluations/` — 22 JSON-сценария (синтетические).  
-Runner: `npm run evaluate`.
+Golden/smoke fixtures находятся в `tests/evaluations/independent/`.
 
-Режимы:
+- По умолчанию evaluation runner выполняет dry-run или локальную валидацию без HTTP/LLM-вызовов.
+- Live-прогон требует явную опцию подтверждения и отдельный сервер/provider-конфиг.
+- Mock и E2E не считаются real LLM tests.
+- Результаты live-проверок фиксируются в `docs/evidence/` и не должны интерпретироваться как гарантированный SLO качества.
 
-- По умолчанию: dry-run/валидация фикстур без сетевых вызовов.
-- `--live --confirm-live`: реальный прогон через настроенный провайдер (только вручную, не в CI).
+## Фактический Dahl smoke-status
 
-## P0.1.1 стабилизация (факт)
-
-- Playwright запускает чистый dev-сервер (`reuseExistingServer` только при `E2E_REUSE_SERVER=true`), отдельный порт по умолчанию `3102`.
-- Тест `FAIL_ONCE` использует уникальный суффикс текста, чтобы не зависеть от предыдущих прогонов.
-- Два полных последовательных прогона E2E (чистый процесс): **5/5 PASS** и **5/5 PASS**.
+- Dahl и `deepseek-ai/DeepSeek-V4-Flash-0731` проверены локальным live-smoke для A-001/A-006 с исправленным промптом.
+- Actual A-006 golden fixture: `Дедлайн проекта - 30 число. Сергей, нарисуй баннер к среде.` Ожидаются:
+  - assignee: `Сергей`;
+  - task: `нарисовать баннер`;
+  - deadline: `среда`;
+  - evidence: `Сергей, нарисуй баннер к среде`.
+- Исторические записи о проваленном или нестабильном smoke не удаляются и сохраняют контекст качества/провайдера.
+- Стабильный 100% extraction score не заявляется.
 
 ## Ограничения
 
-- E2E и integration используют mock/fake LLM, не реальный Groq.
-- Live smoke Groq: 1 запрос выполнен, получен `401` (ключ отклонён провайдером); успешная реальная AI-интеграция не подтверждена.
-- Нет нагрузочных тестов и полного accessibility-аудита автоматикой (только базовые проверки).
+- Автоматические E2E и integration используют mock/fake LLM, не реальный провайдер.
+- Нет полной нагрузочной регрессии и полного автоматического accessibility-аудита.
+- Upstash и production-секреты требуют отдельной проверки; unit/mock не подтверждают реальную production-конфигурацию.
+- Качество live-модели зависит от конкретной модели, промпта, датасета и provider-side ошибок.
