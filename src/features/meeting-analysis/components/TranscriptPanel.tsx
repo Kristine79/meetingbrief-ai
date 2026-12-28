@@ -167,7 +167,7 @@ export function TranscriptPanel({
     <section
       ref={sectionRef}
       aria-labelledby="transcript-heading"
-      className="min-w-0 scroll-mt-6 rounded-xl border border-default surface shadow-card sm:p-7 lg:sticky lg:top-6"
+      className="min-w-0 scroll-mt-6 rounded-xl border border-default surface px-[var(--pane-pad-x)] py-[var(--pane-pad-y)] shadow-card lg:sticky lg:top-6"
     >
       <form onSubmit={handleSubmit} noValidate>
         <div className="flex items-start justify-between gap-3">
@@ -238,7 +238,7 @@ export function TranscriptPanel({
                   onClick={onCloseSource}
                   aria-label="Закрыть проверку источника"
                   title="Закрыть"
-                  className="-mr-1.5 -mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface hover:text-primary"
+                  className="-mr-1.5 -mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface hover:text-primary"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>

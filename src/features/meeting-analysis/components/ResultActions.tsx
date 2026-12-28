@@ -119,7 +119,7 @@ export function ResultActions({ result, overrides, canUseResult, isStale }: Resu
           }}
         />
 
-        <div className="group relative">
+        <div className="group relative" onKeyDown={(event) => { if (event.key === "Escape") { const active = document.activeElement; if (active instanceof HTMLElement && event.currentTarget.contains(active)) { active.blur(); event.currentTarget.querySelector<HTMLButtonElement>("button")?.focus(); } } }}>
           <button
             type="button"
             className="inline-flex control-md items-center justify-center gap-1.5 rounded-lg border border-default surface px-3.5 text-body font-medium text-ink-soft transition-colors hover:border-primary/40 hover:text-primary disabled:cursor-not-allowed disabled:opacity-45"
@@ -130,7 +130,7 @@ export function ResultActions({ result, overrides, canUseResult, isStale }: Resu
             <ChevronDown className="ml-1 h-4 w-4" aria-hidden="true" />
           </button>
 
-          <div className="invisible absolute right-0 z-10 mt-1 w-48 rounded-lg border border-default bg-white opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+          <div className="invisible absolute left-0 z-10 mt-1 w-48 max-w-[calc(100vw-2rem)] rounded-lg border border-default bg-white opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 sm:left-auto sm:right-0">
             <div className="py-1">
               {(Object.keys(COPY_LABELS) as CopyTarget[]).map((target) => (
                 <button

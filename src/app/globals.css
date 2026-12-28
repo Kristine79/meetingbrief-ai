@@ -264,6 +264,7 @@
     font-size: var(--text-summary);
     line-height: var(--leading-body);
     color: var(--color-text);
+    overflow-wrap: anywhere;
   }
 
   /* Задачи */
@@ -273,6 +274,7 @@
     line-height: var(--leading-body);
     font-weight: 600;
     color: var(--color-text);
+    overflow-wrap: anywhere;
   }
 
   /* Основной текст */
@@ -281,6 +283,7 @@
     font-size: var(--text-body);
     line-height: var(--leading-body);
     color: var(--color-text-2);
+    overflow-wrap: anywhere;
   }
 
   /* Малый текст */
@@ -368,6 +371,7 @@
     line-height: var(--leading-body);
     font-style: italic;
     color: var(--color-text-2);
+    overflow-wrap: anywhere;
   }
 
   /* Метаданные задачи */

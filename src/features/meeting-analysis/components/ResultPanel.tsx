@@ -60,7 +60,7 @@ export function ResultPanel({
   return (
     <section
       aria-labelledby="result-heading"
-      className="min-w-0 rounded-xl border border-default surface shadow-card sm:p-7"
+      className="min-w-0 rounded-xl border border-default surface px-[var(--pane-pad-x)] py-[var(--pane-pad-y)] shadow-card"
     >
       <div className="flex items-start justify-between gap-4 border-b border-default pb-4">
         <div className="min-w-0">

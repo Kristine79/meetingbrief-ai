@@ -70,6 +70,7 @@ interface ExportMenuProps {
 interface MenuPosition {
   top: number;
   left: number;
+  width: number;
 }
 
 /**
@@ -95,8 +96,9 @@ export function ExportMenu({ disabled, busyFormat, disabledTitle, onSelect }: Ex
     const rect = trigger.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
-    const maxLeft = Math.max(VIEWPORT_GAP, viewportWidth - MENU_WIDTH - VIEWPORT_GAP);
-    const left = Math.min(Math.max(VIEWPORT_GAP, rect.right - MENU_WIDTH), maxLeft);
+    const menuWidth = Math.min(MENU_WIDTH, viewportWidth - VIEWPORT_GAP * 2);
+    const maxLeft = Math.max(VIEWPORT_GAP, viewportWidth - menuWidth - VIEWPORT_GAP);
+    const left = Math.min(Math.max(VIEWPORT_GAP, rect.right - menuWidth), maxLeft);
 
     const height = Math.min(menuHeight, Math.max(120, viewportHeight - VIEWPORT_GAP * 2));
     const spaceBelow = viewportHeight - rect.bottom - TRIGGER_GAP - VIEWPORT_GAP;
@@ -115,6 +117,7 @@ export function ExportMenu({ disabled, busyFormat, disabledTitle, onSelect }: Ex
     return {
       top: Math.max(VIEWPORT_GAP, top),
       left,
+      width: menuWidth,
     };
   }, []);
 
@@ -305,7 +308,7 @@ export function ExportMenu({ disabled, busyFormat, disabledTitle, onSelect }: Ex
                 position: "fixed",
                 top: position.top,
                 left: position.left,
-                width: MENU_WIDTH,
+                width: position.width,
                 maxHeight: "calc(100dvh - 16px)",
               }}
               className="z-[60] overflow-y-auto rounded-[12px] border border-default bg-surface p-[6px] shadow-[0_20px_44px_-18px_rgba(30,37,33,0.38)] animate-fade"

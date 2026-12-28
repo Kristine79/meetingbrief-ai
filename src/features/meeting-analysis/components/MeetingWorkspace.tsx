@@ -318,10 +318,10 @@ export function MeetingWorkspace({ maxTranscriptLength, mode }: MeetingWorkspace
       ) : null}
 
       <header className="border-b border-default">
-        <div className="mx-auto flex min-h-[84px] w-full max-w-[var(--container-max)] items-center justify-between gap-4 px-5 py-[18px] sm:px-8 lg:px-10">
+        <div className="mx-auto flex min-h-[84px] w-full max-w-[var(--container-max)] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-[18px] sm:px-8 lg:px-10">
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center gap-3 rounded-lg no-underline"
+            className="inline-flex min-h-[44px] min-w-0 items-center gap-3 rounded-lg no-underline"
           >
             <BrandMark className="h-10 w-10 shrink-0" />
             <span className="flex min-w-0 flex-col gap-[3px]">
@@ -333,14 +333,14 @@ export function MeetingWorkspace({ maxTranscriptLength, mode }: MeetingWorkspace
               </span>
             </span>
           </Link>
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-4">
             <div className="hidden items-center gap-2 text-small text-muted sm:flex">
               <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
               <span>Без регистрации и аккаунта</span>
             </div>
             <a
               href={isDemoRoute ? "/" : "/demo"}
-              className="inline-flex min-h-[36px] items-center rounded-md border border-default px-3 text-[13px] font-medium text-ink-soft transition-colors hover:border-strong hover:text-ink"
+              className="inline-flex min-h-[36px] shrink-0 items-center whitespace-nowrap rounded-md border border-default px-3 text-[13px] font-medium text-ink-soft transition-colors hover:border-strong hover:text-ink"
             >
               {isDemoRoute ? "Рабочий режим" : "Демо"}
             </a>

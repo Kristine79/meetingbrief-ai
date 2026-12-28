@@ -1119,4 +1119,65 @@ test.describe("MeetingBrief", () => {
       "Задач не найдено.",
     );
   });
+
+  test("responsive audit: mobile panel padding, long content and extra viewports stay within viewport", async ({
+    page,
+  }) => {
+    await page.goto("/demo");
+    await expect(page.getByRole("heading", { name: "Расшифровка встречи" })).toBeVisible();
+
+    await page.setViewportSize({ width: 320, height: 640 });
+    await expectNoOverflow(page, "320 /demo header");
+    const headerLink = page.getByRole("link", { name: "Рабочий режим" });
+    await expect(headerLink).toBeVisible();
+    const headerBox = await headerLink.boundingBox();
+    expect(headerBox).not.toBeNull();
+    expect(headerBox!.x).toBeGreaterThanOrEqual(0);
+    expect(headerBox!.x + headerBox!.width).toBeLessThanOrEqual(320 + 1);
+
+    const transcriptPadding = await page
+      .locator('section[aria-labelledby="transcript-heading"]')
+      .evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { left: parseFloat(s.paddingLeft), right: parseFloat(s.paddingRight), top: parseFloat(s.paddingTop) };
+      });
+    expect(transcriptPadding.left, "transcript panel left padding").toBeGreaterThanOrEqual(14);
+    expect(transcriptPadding.right, "transcript panel right padding").toBeGreaterThanOrEqual(14);
+    expect(transcriptPadding.top, "transcript panel top padding").toBeGreaterThanOrEqual(16);
+
+    await page.locator('[data-demo="draft"]').click();
+    const longText =
+      "ОченьДлинноеСловоБезПробелов".repeat(40) +
+      "\n" +
+      ("Длинная строка с пробелами. ").repeat(120) +
+      "\nhttps://example.com/" +
+      "very-long-path-segment/".repeat(20);
+    await page.getByLabel("Текст расшифровки встречи").fill(longText);
+    await expectNoOverflow(page, "320 long text draft");
+
+    await page.locator('[data-demo="success"]').click();
+    await expect(page.getByText("4 задачи", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Фрагмент встречи" }).first().click();
+    await page.getByRole("button", { name: "Показать источник" }).first().click();
+    await expectNoOverflow(page, "320 success + source open");
+
+    for (const viewport of [
+      { width: 360, height: 800 },
+      { width: 375, height: 812 },
+      { width: 414, height: 896 },
+      { width: 430, height: 932 },
+      { width: 820, height: 1180 },
+      { width: 1536, height: 864 },
+      { width: 2560, height: 1440 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.goto("/demo");
+      await expectNoOverflow(page, `${viewport.width}x${viewport.height} empty`);
+      await page.locator('[data-demo="success"]').click();
+      await expect(page.getByText("4 задачи", { exact: true })).toBeVisible();
+      await expectNoOverflow(page, `${viewport.width}x${viewport.height} success`);
+      await page.locator('[data-demo="error"]').click();
+      await expectNoOverflow(page, `${viewport.width}x${viewport.height} error`);
+    }
+  });
 });
